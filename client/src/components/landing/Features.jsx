@@ -35,9 +35,18 @@ export default function Features() {
     let frame = 0;
     const clamp = (n) => Math.min(Math.max(n, 0), 1);
 
+    const desktop = window.matchMedia("(min-width: 1024px)");
+
     function update() {
       frame = 0;
       const cards = cardRefs.current.filter(Boolean);
+      if (!desktop.matches) {
+        cards.forEach((card) => {
+          card.style.removeProperty("--scale");
+          card.style.removeProperty("--shift");
+        });
+        return;
+      }
       const rects = cards.map((card) => card.getBoundingClientRect());
 
       cards.forEach((card, i) => {
@@ -71,8 +80,8 @@ export default function Features() {
   }, []);
 
   return (
-    <section id="features" className="px-5 sm:px-6 py-20 sm:py-28">
-      <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 lg:gap-16">
+    <section id="features" className="px-5 sm:px-6 py-14 sm:py-28">
+      <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-10 lg:gap-16">
         <div className="lg:sticky lg:top-28 self-start">
           <h2 className="text-3xl sm:text-4xl font-semibold text-slate-800 tracking-tight leading-tight mb-4">
             Clarity for every stage of your sprint
@@ -87,16 +96,16 @@ export default function Features() {
           </div>
         </div>
 
-        <ul className="pb-10">
+        <ul className="lg:pb-10">
           {FEATURES.map(({ icon: Icon, title, description }, i) => (
             // the <li> sticks, the inner div does the animation
             <li
               key={title}
               ref={(el) => (cardRefs.current[i] = el)}
-              className="sticky mb-16 last:mb-0"
+              className="lg:sticky mb-6 sm:mb-10 lg:mb-16 last:mb-0"
               style={{ top: STACK_TOP + i * STACK_GAP }}
             >
-              <div className="relative overflow-hidden min-h-80 origin-top scale-[var(--scale,1)] rounded-2xl border border-slate-200 bg-white p-7 sm:p-10 shadow-lg shadow-slate-200/60">
+              <div className="relative overflow-hidden sm:min-h-80 origin-top scale-[var(--scale,1)] rounded-2xl border border-slate-200 bg-white p-6 sm:p-10 shadow-lg shadow-slate-200/60">
                 <span
                   aria-hidden="true"
                   className="absolute right-6 bottom-0 text-9xl font-bold text-slate-100 translate-y-[var(--shift,0px)]"

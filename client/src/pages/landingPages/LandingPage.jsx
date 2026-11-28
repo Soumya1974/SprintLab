@@ -5,6 +5,7 @@ import HowItWorks from "../../components/landing/HowItWorks";
 import CtaBanner from "../../components/landing/CtaBanner";
 import Footer from "../../components/landing/Footer";
 import TeamShowcase from "../../components/landing/TeamShowcase";
+import SprintLabAccordion from "../../components/landing/SprintLabAccordion";
 
 export default function LandingPage() {
 
@@ -18,6 +19,7 @@ export default function LandingPage() {
         <TeamShowcase />
         <HowItWorks />
         <CtaBanner/>
+        <SprintLabAccordion />
       </main>
 
       <Footer />

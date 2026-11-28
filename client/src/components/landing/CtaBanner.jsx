@@ -1,37 +1,124 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
-export default function CtaBanner() {
-    return (
-        <section className="px-5 sm:px-6 py-20">
-            <div className="max-w-6xl mx-auto">
-                <div className="relative bg-blue-500 px-6 sm:px-12 py-14 sm:py-16 text-center overflow-hidden animate-fade-in-up">
-                    <div
-                        className="absolute z-0 top-0 right-0 w-72 h-72 bg-blue-500/40 rounded-full blur-3xl"
-                        aria-hidden="true"
-                    />
-                    <div
-                        className="absolute z-0 bottom-0 left-0 w-64 h-64 bg-blue-400/30 rounded-full blur-3xl"
-                        aria-hidden="true"
-                    />
+const BASE = "https://res.cloudinary.com/jekcarsz/image/upload";
+const ID = "v1795894938/Screenshot_2026-11-29_010916_hdti6e.png";
+const img = (width) => `${BASE}/f_auto,q_auto,c_limit,w_${width}/${ID}`;
 
-                    <h2 className="relative text-2xl sm:text-3xl font-semibold text-white tracking-tight mb-3">
-                        Ready to plan your next sprint?
+export default function CtaBanner() {
+
+    const NOTES = [
+        {
+            title: "Plan your tasks",
+            text: "See what needs doing next.",
+            box: "left-0 top-0",
+            arrow: "left-24 top-16",
+            flip: "",
+        },
+        {
+            title: "Track progress",
+            text: "Follow work from start to finish.",
+            box: "right-0 top-0 text-right",
+            arrow: "right-24 top-16",
+            flip: "-scale-x-100",
+        },
+        {
+            title: "Work as a team",
+            text: "Keep everyone on the same page.",
+            box: "left-1/4 bottom-0",
+            arrow: "left-[12%] bottom-12",
+            flip: "-scale-y-100",
+        },
+    ];
+
+    function Arrow({ className }) {
+        return (
+            <svg
+                aria-hidden="true"
+                viewBox="0 0 64 64"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className={`h-16 w-16 text-blue-600 ${className}`}
+            >
+                <path d="M6 6 C 38 8, 52 26, 52 54" />
+                <path d="M44 46 L52 55 L59 45" />
+            </svg>
+        );
+    }
+
+    return (
+        <section className="relative overflow-hidden bg-white px-5 sm:px-6 py-14 sm:py-28">
+            {/* faint grid, same as the hero */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#e2e8f0_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f0_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
+            />
+
+            <div className="relative max-w-6xl mx-auto grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
+                <div>
+                    <h2 className="text-3xl sm:text-5xl font-semibold text-slate-800 tracking-tight leading-[1.1] mb-4 sm:mb-5">
+                        Organize work.
+                        <br />
+                        Ship faster.
                     </h2>
-                    <p className="relative text-sm sm:text-base text-blue-100 mb-8 max-w-md mx-auto">
-                        Set up your workspace in under five minutes. Free for teams up to
-                        5 people.
+                    <p className="max-w-md text-base sm:text-lg text-slate-500 leading-relaxed mb-7 sm:mb-8">
+                        Bring your tasks, sprints and team conversations into one
+                        workspace, and keep every project moving forward.
                     </p>
-                    <button
-                        className="relative inline-flex items-center gap-2 bg-white hover:bg-blue-50 active:scale-[0.98] text-blue-600 text-sm font-medium px-5 py-3 transition-all duration-150 shadow-sm"
-                    >
+
+                    <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-start gap-3">
                         <Link
                             to="/signup"
+                            className="group inline-flex justify-center items-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-medium px-6 py-3 shadow-sm transition-all"
                         >
                             Get started for free
+                            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                         </Link>
-                        <ArrowRight className="h-4 w-4" />
-                    </button>
+                        <a
+                            href="#features"
+                            className="inline-flex justify-center items-center border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium px-6 py-3 transition-colors"
+                        >
+                            Explore features
+                        </a>
+                    </div>
+                </div>
+
+                <div>
+                    <div className="relative sm:py-28">
+                        <img
+                            src={img(1200)}
+                            srcSet={`${img(640)} 640w, ${img(1200)} 1200w, ${img(1600)} 1600w`}
+                            sizes="(min-width: 1024px) 560px, 100vw"
+                            alt="SprintLab preview"
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-auto rounded-xl border border-slate-200 shadow-xl"
+                        />
+
+                        {NOTES.map((note, i) => (
+                            <div key={note.title} className="hidden sm:block">
+                                <div className={`absolute max-w-52 ${note.box}`}>
+                                    <p className="text-sm font-semibold text-slate-800">{i + 1}. {note.title}</p>
+                                    <p className="text-xs text-slate-500">{note.text}</p>
+                                </div>
+                                <div className={`absolute z-10 animate-pulse motion-reduce:animate-none ${note.arrow}`}>
+                                    <Arrow className={note.flip} />
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* mobile version */}
+                    <ol className="mt-5 space-y-3 sm:hidden">
+                        {NOTES.map((note, i) => (
+                            <li key={note.title} className="text-sm text-slate-500">
+                                <span className="font-semibold text-slate-800">{i + 1}. {note.title}:</span> {note.text}
+                            </li>
+                        ))}
+                    </ol>
                 </div>
             </div>
         </section>

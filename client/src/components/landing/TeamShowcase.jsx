@@ -27,7 +27,7 @@ export default function TeamShowcase() {
         return () => observer.disconnect();
     }, []);
     return (
-        <section className="relative overflow-hidden bg-black px-5 sm:px-6 py-20 sm:py-28">
+        <section className="relative overflow-hidden bg-black px-5 sm:px-6 py-14 sm:py-28">
             {/* gray grid */}
             <div
                 aria-hidden="true"
@@ -35,7 +35,7 @@ export default function TeamShowcase() {
             />
 
             <div className="relative max-w-6xl mx-auto">
-                <h2 className="text-4xl sm:text-5xl font-semibold text-white tracking-tight leading-tight mb-4">
+                <h2 className="text-3xl sm:text-5xl font-semibold text-white tracking-tight leading-tight mb-4">
                     Great teams get more done with SprintLab.
                 </h2>
                 <p className="max-w-3xl text-base sm:text-lg text-gray-400 leading-relaxed mb-8">
@@ -44,7 +44,7 @@ export default function TeamShowcase() {
 
                 <Link
                     to="/signup"
-                    className="group inline-flex items-center gap-2 border-2 border-white px-8 py-3.5 text-base font-medium text-white hover:bg-white hover:text-black transition-colors duration-200"
+                    className="group inline-flex w-full sm:w-auto justify-center items-center gap-2 border-2 border-white px-6 py-3 sm:px-8 sm:py-3.5 text-base font-medium text-white hover:bg-white hover:text-black transition-colors duration-200"
                 >
                     Get started for free
                     <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
@@ -52,7 +52,7 @@ export default function TeamShowcase() {
 
                 <div
                     ref={frameRef}
-                    className={`mt-14 sm:mt-20 transition-all duration-1000 ease-out motion-reduce:transition-none ${shown ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-12 scale-95"
+                    className={`mt-10 sm:mt-20 transition-all duration-1000 ease-out motion-reduce:transition-none ${shown ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-12 scale-95"
                         }`}
                 >
                     <div className="rounded-xl border border-neutral-700 bg-neutral-800/60 p-1.5 shadow-2xl transition-all duration-500 hover:-translate-y-2 hover:border-neutral-500 motion-reduce:transition-none motion-reduce:hover:translate-y-0">

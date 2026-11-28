@@ -12,8 +12,8 @@ export default function AnnouncementBanner() {
             }`}
         >
             <div className="overflow-hidden">
-                <div className="relative bg-blue-50 px-12 py-4 text-center animate-[bannerSlide_0.5s_ease-out_0.3s_both]">
-                    <p className="text-sm sm:text-[15px] text-slate-700">
+                <div className="relative bg-blue-50 px-10 py-3 sm:px-12 sm:py-4 text-center animate-[bannerSlide_0.5s_ease-out_0.3s_both]">
+                    <p className="text-xs sm:text-[15px] leading-relaxed text-slate-700">
                         Introducing real-time chat in SprintLab: discuss work and keep your team aligned in one place.{" "}
                         <a
                             href="#features"

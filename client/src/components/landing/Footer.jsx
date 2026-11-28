@@ -1,5 +1,6 @@
+
 import { useState } from "react";
-import { Wrench, ChevronDown } from "lucide-react";
+import { Wrench, ChevronDown, ArrowUpRight } from "lucide-react";
 
 const COLUMNS = [
   { title: "Product", links: ["Features", "How it works", "Pricing", "Changelog"] },
@@ -10,83 +11,94 @@ const COLUMNS = [
 const CONTENT = {
   "Features": [
     "SprintLab brings tasks, sprints and team communication into one workspace.",
-    "Use boards to track progress, separate workspaces to organise teams, and real-time chat to discuss work where it happens.",
+    "Use boards to track progress, organise teams and discuss work through real-time chat.",
   ],
   "How it works": [
     "1. Create a workspace for your team or project.",
     "2. Invite your teammates.",
-    "3. Add tasks and assign an owner to each one.",
+    "3. Add tasks and assign owners.",
     "4. Move tasks across the board as work progresses.",
   ],
   "Pricing": [
-    "You can get started with SprintLab for free.",
-    "Details of any future paid plans will be shared before they are introduced.",
+    "Get started with SprintLab for free.",
+    "Details of future paid plans will be shared before introduction.",
   ],
   "Changelog": [
-    "Latest: Real-time chat, so teams can discuss work inside SprintLab.",
-    "Also available: live board updates and team workspaces.",
+    "Latest: Real-time chat for team communication.",
+    "Also available: Live board updates and team workspaces.",
   ],
   "About": [
-    "SprintLab is built to keep projects organised from start to finish.",
-    "Our aim is simple: less time chasing status updates and more time doing the work.",
+    "SprintLab keeps projects organised from start to finish.",
+    "Less time chasing updates, more time getting work done.",
   ],
   "Careers": [
     "We don't have any open positions listed at the moment.",
-    "Please check back later for new opportunities.",
+    "Check back later for new opportunities.",
   ],
   "Blog": [
     "Our blog is on the way.",
-    "We plan to share product updates and practical ideas on running better sprints.",
+    "We plan to share product updates and practical ideas.",
   ],
   "Help center": [
-    "Getting started: sign up, create a workspace and invite your team.",
-    "Board not updating? Check your internet connection and refresh the page.",
+    "Getting started: Sign up, create a workspace and invite your team.",
+    "Board not updating? Check your internet connection and refresh.",
   ],
   "API docs": [
     "Public API documentation is not available yet.",
-    "It will be published here once the API is ready for external use.",
+    "Documentation will be published when the API is ready.",
   ],
   "Status": [
     "A live status page is not available yet.",
-    "If something isn't working, refresh the page and try again in a few minutes.",
+    "If something isn't working, refresh and try again.",
   ],
   "Privacy": [
     "We use the information you provide, such as account and workspace details, to run SprintLab.",
     "A complete privacy policy will be published here.",
   ],
   "Terms": [
-    "Use SprintLab lawfully, keep your account secure and respect other members of your workspace.",
+    "Use SprintLab lawfully, keep your account secure and respect other workspace members.",
     "Complete terms of service will be published here.",
   ],
 };
 
-function AccordionItem({ label, open, onToggle, size = "text-sm" }) {
-  const panelId = `footer-${label.replace(/\s+/g, "-").toLowerCase()}`;
+function FooterItem({ label, active, onToggle }) {
+  const id = `footer-${label.toLowerCase().replace(/\s+/g, "-")}`;
 
   return (
-    <div className="w-full">
+    <div>
       <button
         type="button"
         onClick={onToggle}
-        aria-expanded={open}
-        aria-controls={panelId}
-        className={`${size} flex items-center gap-1.5 text-left transition-colors ${open ? "text-white" : "text-neutral-400 hover:text-white"
-          }`}
+        aria-expanded={active}
+        aria-controls={id}
+        className={`group flex w-full items-center justify-between gap-3 py-2 text-left text-sm transition-colors ${
+          active ? "text-white" : "text-neutral-400 hover:text-white"
+        }`}
       >
         {label}
-        <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
+        <ChevronDown
+          className={`h-3.5 w-3.5 shrink-0 transition-transform duration-300 ${
+            active ? "rotate-180 text-blue-500" : ""
+          }`}
+        />
       </button>
 
-      {/* animates height from 0 to auto */}
       <div
-        id={panelId}
-        className={`grid transition-all duration-300 ease-in-out ${open ? "grid-rows-[1fr] opacity-100 visible" : "grid-rows-[0fr] opacity-0 invisible"
-          }`}
+        id={id}
+        aria-hidden={!active}
+        className={`grid transition-all duration-300 ease-in-out ${
+          active
+            ? "grid-rows-[1fr] opacity-100"
+            : "grid-rows-[0fr] opacity-0"
+        }`}
       >
         <div className="overflow-hidden">
-          <div className="mt-2 border-l-2 border-blue-500 bg-neutral-950 py-2 pl-3 pr-2">
+          <div className="mb-4 mt-2 border-l-2 border-blue-500 bg-neutral-900/80 py-3 pl-3 pr-3">
             {CONTENT[label].map((text) => (
-              <p key={text} className="mb-2 last:mb-0 text-xs leading-relaxed text-neutral-400">
+              <p
+                key={text}
+                className="mb-2 last:mb-0 text-xs leading-relaxed text-neutral-400"
+              >
                 {text}
               </p>
             ))}
@@ -100,49 +112,77 @@ function AccordionItem({ label, open, onToggle, size = "text-sm" }) {
 export default function Footer() {
   const [active, setActive] = useState(null);
 
-  const renderItem = (label, size) => (
-    <AccordionItem
+  const renderItem = (label) => (
+    <FooterItem
       key={label}
       label={label}
-      size={size}
-      open={active === label}
+      active={active === label}
       onToggle={() => setActive(active === label ? null : label)}
     />
   );
 
   return (
-    <footer className="bg-black bg-[radial-gradient(#404040_1px,transparent_1px)] bg-[size:22px_22px] border-t border-neutral-800 px-5 sm:px-6 py-14">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col md:flex-row md:justify-between gap-10 mb-12">
-          <div className="max-w-xs">
-            <div className="flex items-center gap-2 mb-3">
-              <Wrench className="h-6 w-6 text-blue-500" />
-              <span className="text-xl font-semibold text-white">SprintLab</span>
+    <footer className="relative overflow-hidden border-t border-neutral-800 bg-black bg-[radial-gradient(#404040_1px,transparent_1px)] bg-[size:22px_22px] px-5 sm:px-10 lg:px-12">
+
+      <div className="relative mx-auto max-w-7xl">
+
+        {/* Main footer */}
+        <div className="grid grid-cols-1 gap-10 py-14 sm:py-20 md:grid-cols-[1.2fr_2fr] md:gap-24 lg:py-24">
+
+          {/* Brand */}
+          <div className="max-w-sm">
+            <div className="mb-6 flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center bg-blue-600 text-white">
+                <Wrench className="h-6 w-6" />
+              </div>
+              <span className="text-2xl font-semibold tracking-tight text-white">
+                SprintLab
+              </span>
             </div>
-            <p className="text-sm leading-relaxed text-neutral-400">
-              One clean workspace for tasks, sprints, and the people who ship them.
+
+            <p className="max-w-xs text-sm leading-7 text-neutral-400">
+              One workspace for your team to plan work, track progress
+              and get things done together.
             </p>
           </div>
 
-          {/* fixed column widths so opening an item doesn't shift the others */}
-          <div className="grid grid-cols-1 sm:grid-cols-[repeat(3,11rem)] gap-8">
+          {/* Navigation */}
+          <div className="grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-8">
             {COLUMNS.map((col) => (
-              <div key={col.title} className="flex flex-col items-start gap-3">
-                <p className="text-sm font-semibold text-white">{col.title}</p>
-                {col.links.map((link) => renderItem(link))}
+              <div key={col.title}>
+                <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.16em] text-white">
+                  {col.title}
+                </h3>
+
+                <div className="flex flex-col">
+                  {col.links.map(renderItem)}
+                </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-start justify-between gap-4 border-t border-neutral-800 pt-6">
+        {/* Bottom footer */}
+        <div className="flex flex-col gap-4 border-t border-neutral-800 py-8 sm:flex-row sm:items-center sm:justify-between">
+
           <p className="text-xs text-neutral-500">
             © {new Date().getFullYear()} SprintLab. All rights reserved.
           </p>
-          <div className="grid w-full sm:w-auto sm:grid-cols-[repeat(2,14rem)] items-start gap-4">
-            {["Privacy", "Terms"].map((label) => renderItem(label, "text-xs"))}
+
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
+            {["Privacy", "Terms"].map(renderItem)}
           </div>
+
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="flex items-center gap-2 text-xs font-medium text-neutral-400 transition-colors hover:text-white"
+          >
+            Back to top
+            <ArrowUpRight className="h-4 w-4 text-blue-500" />
+          </button>
         </div>
+
       </div>
     </footer>
   );

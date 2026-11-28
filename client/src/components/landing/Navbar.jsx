@@ -53,8 +53,8 @@ export default function Navbar() {
                     {/* logo and links grouped together */}
                     <div className="flex items-center gap-8">
                         <Link to="/" className="flex items-center gap-2 group">
-                            <Wrench className="h-8 w-8 text-blue-600 transition-transform duration-300 group-hover:-rotate-45" />
-                            <span className="font-semibold text-slate-800 text-3xl">SprintLab</span>
+                            <Wrench className="h-7 w-7 sm:h-8 sm:w-8 text-blue-600 transition-transform duration-300 group-hover:-rotate-45" />
+                            <span className="font-semibold text-slate-800 text-2xl sm:text-3xl">SprintLab</span>
                         </Link>
 
                         <div className="hidden md:flex items-center gap-5">

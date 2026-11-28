@@ -9,19 +9,21 @@ import {
   validateConfirmPassword,
   getPasswordStrength,
 } from "../../utils/validators";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import useAuthStore from "../../store/authStore";
 import api from "../../api/axios";
 
 export default function Signup() {
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const prefilledEmail = location.state?.email || "";
   const setEmail = useAuthStore((state) => state.setEmail);
   const setSignupProgress = useAuthStore((state) => state.setSignupProgress);
 
   const [form, setForm] = useState({
     name: "",
-    email: "",
+    email: prefilledEmail,
     password: "",
     confirmPassword: "",
   });
