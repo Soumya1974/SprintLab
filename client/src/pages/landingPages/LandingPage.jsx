@@ -10,7 +10,7 @@ import SprintLabAccordion from "../../components/landing/SprintLabAccordion";
 export default function LandingPage() {
 
   return (
-    <div className="min-h-screen w-full bg-white font-sans">
+    <div className="min-h-screen w-full overflow-x-clip bg-white font-sans">
       <Navbar/>
 
       <main>

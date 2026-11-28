@@ -58,7 +58,7 @@ export default function CtaBanner() {
             />
 
             <div className="relative max-w-6xl mx-auto grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
-                <div>
+                <div className="min-w-0">
                     <h2 className="text-3xl sm:text-5xl font-semibold text-slate-800 tracking-tight leading-[1.1] mb-4 sm:mb-5">
                         Organize work.
                         <br />
@@ -86,7 +86,7 @@ export default function CtaBanner() {
                     </div>
                 </div>
 
-                <div>
+                <div className="min-w-0">
                     <div className="relative sm:py-28">
                         <img
                             src={img(1200)}

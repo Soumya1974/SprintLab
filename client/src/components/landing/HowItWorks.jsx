@@ -85,7 +85,7 @@ export default function HowItWorks() {
   }, []);
 
   return (
-    <section ref={sectionRef} id="how-it-works" className="bg-slate-50 border-y border-slate-100">
+    <section ref={sectionRef} id="how-it-works" className="overflow-x-clip bg-slate-50 border-y border-slate-100">
       <div className="relative py-14 sm:py-20 lg:[@media(min-height:650px)_and_(prefers-reduced-motion:no-preference)]:sticky lg:top-0 lg:[@media(min-height:650px)]:h-screen flex flex-col justify-center">
         <div
           aria-hidden="true"
@@ -98,7 +98,7 @@ export default function HowItWorks() {
           </h2>
         </div>
 
-        <div ref={viewportRef} className="relative overflow-x-auto lg:[@media(min-height:650px)_and_(prefers-reduced-motion:no-preference)]:overflow-hidden snap-x snap-mandatory lg:snap-none">
+        <div ref={viewportRef} className="relative w-full min-w-0 overflow-x-auto lg:[@media(min-height:650px)_and_(prefers-reduced-motion:no-preference)]:overflow-hidden snap-x snap-mandatory lg:snap-none">
           <ol ref={trackRef} className="flex w-max gap-4 sm:gap-5 px-5 sm:px-6 lg:px-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] py-2">
             {STEPS.map((step, i) => (
               <li

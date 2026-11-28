@@ -33,10 +33,10 @@ export default function SprintLabAccordion() {
     const [active, setActive] = useState(0);
 
     return (
-        <section className="bg-white px-5 sm:px-6 py-14 sm:py-28">
+        <section className="overflow-x-clip bg-white px-5 sm:px-6 py-14 sm:py-28">
             <div className="max-w-6xl mx-auto grid lg:grid-cols-[2fr_3fr] gap-8 sm:gap-12 lg:gap-16">
 
-                <div className="space-y-3">
+                <div className="min-w-0 space-y-3">
                     {ITEMS.map(({ icon: Icon, title, description }, i) => {
                         const open = active === i;
 
@@ -86,7 +86,7 @@ export default function SprintLabAccordion() {
                     })}
                 </div>
 
-                <div className="order-first lg:order-none self-start lg:sticky lg:top-28">
+                <div className="min-w-0 order-first lg:order-none self-start lg:sticky lg:top-28">
                     <h2 className="text-3xl sm:text-4xl font-semibold text-slate-800 tracking-tight leading-tight mb-4">
                         A better way to work together
                     </h2>

@@ -39,7 +39,7 @@ export default function Navbar() {
     return (
         <>
             <header
-                className={`fixed top-0 inset-x-0 z-40 border-b transition-all duration-300 animate-[navDrop_0.5s_ease-out] ${
+                className={`fixed top-0 inset-x-0 w-full max-w-[100vw] z-40 border-b transition-all duration-300 animate-[navDrop_0.5s_ease-out] ${
                     scrolled
                         ? "bg-white/90 backdrop-blur-md border-slate-200 shadow-sm"
                         : "bg-white/0 border-transparent"
