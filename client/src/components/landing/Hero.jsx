@@ -1,17 +1,20 @@
 import { ArrowRight } from "lucide-react";
 import HeroKanban from "./HeroKanban";
 import { Link } from "react-router-dom";
+import AnnouncementBanner from "./AnnouncementBanner";
+import HeroVideo from "./HeroVideo";
 
 export default function Hero() {
     return (
-        <section className="relative overflow-hidden pt-32 pb-20 sm:pt-40 sm:pb-28 px-5 sm:px-6">
+        <section className="relative overflow-hidden pt-20 pb-20 sm:pb-28">
+            <AnnouncementBanner />
             {/* Faint grid behind the heading */}
             <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[linear-gradient(to_right,#e2e8f0_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f0_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_35%_60%_at_50%_40%,black,transparent)]"
             />
 
-            <div className="relative max-w-6xl mx-auto">
+            <div className="relative max-w-6xl mx-auto px-5 sm:px-6 pt-12 sm:pt-20">
                 {/* Centered text */}
                 <div className="animate-fade-in-up flex flex-col items-center text-center">
                     <div className="text-slate-800 text-xs font-medium px-3 py-1.5 mb-5">
@@ -46,9 +49,9 @@ export default function Hero() {
                 </div>
 
                 {/* Kanban at the bottom */}
-                <div className="animate-fade-in-up [animation-delay:120ms] mt-16 rounded-3xl border border-slate-200 bg-slate-100 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] bg-[size:24px_24px] p-4 sm:p-10">
-                    <div className="mx-auto w-full max-w-4xl">
-                        <HeroKanban />
+                <div className="scale-[var(--outer,1)] mt-15 rounded-3xl border border-slate-200 bg-slate-100 bg-[linear-gradient(to_right,#e2e8f0_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f0_1px,transparent_1px)] bg-[size:32px_32px] bg-center p-3 sm:p-8">
+                    <div className="animate-fade-in-up [animation-delay:120ms] mt-16">
+                        <HeroVideo />
                     </div>
                 </div>
             </div>
