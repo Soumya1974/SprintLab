@@ -1,4 +1,4 @@
-import { Check, X, Wrench } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate, useParams } from "react-router-dom";
@@ -96,7 +96,11 @@ export default function InvitationPage() {
             <div className="w-full max-w-md">
 
                 <div className="flex items-center justify-center gap-2 mb-8">
-                    <Wrench className="h-5 w-5 text-blue-600 shrink-0" />
+                    <img
+                        src="/logo.webp"
+                        alt="SprintLab logo"
+                        className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 aspect-square rounded-md object-cover"
+                    />
                     <span className="text-xl font-semibold text-slate-900">
                         SprintLab
                     </span>

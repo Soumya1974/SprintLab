@@ -15,8 +15,7 @@ import {
   Map,
   BarChart2,
   Folder,
-  Plus,
-  Wrench
+  Plus
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
@@ -169,7 +168,11 @@ export default function Sidebar({
         <div className="relative flex items-center h-14 px-3 border-b border-[#DFE1E6] shrink-0 bg-[#F4F5F7]">
           <div className="flex items-center h-16 px-2 overflow-hidden">
             {collapsed ? (
-              <Wrench className="h-5 w-5 text-blue-600 shrink-0 mx-auto" />
+              <img
+                src="/logo.webp"
+                alt="SprintLab logo"
+                className="h-7 w-7 shrink-0 aspect-square rounded-md object-cover mx-auto"
+              />
             ) : (
               <div className="flex flex-col">
                 <div className="flex items-start gap-1">

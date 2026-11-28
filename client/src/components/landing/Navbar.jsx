@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Wrench, Menu, X, ArrowRight } from "lucide-react";
+import { Menu, X, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const LINKS = [
@@ -53,7 +53,11 @@ export default function Navbar() {
                     {/* logo and links grouped together */}
                     <div className="flex items-center gap-8">
                         <Link to="/" className="flex items-center gap-2 group">
-                            <Wrench className="h-7 w-7 sm:h-8 sm:w-8 text-blue-600 transition-transform duration-300 group-hover:-rotate-45" />
+                            <img
+                                src="/logo.webp"
+                                alt="SprintLab logo"
+                                className="h-7 w-7 sm:h-8 sm:w-8 md:h-9 md:w-9 shrink-0 aspect-square rounded-lg object-cover transition-transform duration-300 group-hover:-rotate-12"
+                            />
                             <span className="font-semibold text-slate-800 text-2xl sm:text-3xl">SprintLab</span>
                         </Link>
 

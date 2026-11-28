@@ -1,11 +1,15 @@
-import { Wrench, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function NotFound() {
   return (
     <div className="min-h-screen w-full bg-white flex flex-col items-center justify-center px-5 font-sans">
       <div className="flex items-center gap-2 mb-10 animate-fade-in">
-        <Wrench className="h-5 w-5 text-blue-600" />
+        <img
+          src="/logo.webp"
+          alt="SprintLab logo"
+          className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 aspect-square rounded-md object-cover"
+        />
         <span className="font-semibold text-slate-800 text-[17px]">
           SprintLab
         </span>

@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Wrench, ChevronDown, ArrowUpRight } from "lucide-react";
+import { ChevronDown, ArrowUpRight } from "lucide-react";
 
 const COLUMNS = [
   { title: "Product", links: ["Features", "How it works", "Pricing", "Changelog"] },
@@ -132,9 +132,11 @@ export default function Footer() {
           {/* Brand */}
           <div className="max-w-sm">
             <div className="mb-6 flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center bg-blue-600 text-white">
-                <Wrench className="h-6 w-6" />
-              </div>
+              <img
+                src="/logo.webp"
+                alt="SprintLab logo"
+                className="h-9 w-9 sm:h-11 sm:w-11 shrink-0 aspect-square rounded-lg object-cover"
+              />
               <span className="text-2xl font-semibold tracking-tight text-white">
                 SprintLab
               </span>

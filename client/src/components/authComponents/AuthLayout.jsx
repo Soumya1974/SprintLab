@@ -1,12 +1,14 @@
-import { Wrench } from "lucide-react";
-
 export default function AuthLayout({ title, subtitle, children, footer }) {
   return (
     <div className="min-h-screen w-full flex bg-white font-sans">
       {/* Left brand panel - hidden on mobile */}
       <div className="hidden lg:flex lg:w-[42%] bg-slate-50 border-r border-slate-200 flex-col justify-between p-10 animate-fade-in">
         <div className="flex items-center gap-2">
-          <Wrench className="h-5 w-5 text-blue-600" />
+          <img
+            src="/logo.webp"
+            alt="SprintLab logo"
+            className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 aspect-square rounded-md object-cover"
+          />
           <span className="font-semibold text-slate-800 text-[17px]">
             SprintLab
           </span>
@@ -32,7 +34,11 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
         <div className="w-full max-w-100 animate-fade-in-up">
           {/* mobile logo */}
           <div className="lg:hidden flex items-center gap-2 justify-center mb-8">
-            <Wrench className="h-5 w-5 text-blue-600" />
+            <img
+              src="/logo.webp"
+              alt="SprintLab logo"
+              className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 aspect-square rounded-md object-cover"
+            />
             <span className="font-semibold text-slate-800 text-[17px]">
               SprintLab
             </span>
