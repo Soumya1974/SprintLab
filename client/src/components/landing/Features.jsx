@@ -74,7 +74,6 @@ export default function Features() {
     <section id="features" className="px-5 sm:px-6 py-20 sm:py-28">
       <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 lg:gap-16">
         <div className="lg:sticky lg:top-28 self-start">
-          <p className="text-sm font-medium text-blue-600 mb-3">Features</p>
           <h2 className="text-3xl sm:text-4xl font-semibold text-slate-800 tracking-tight leading-tight mb-4">
             Clarity for every stage of your sprint
           </h2>
@@ -83,7 +82,7 @@ export default function Features() {
             place, so your team can spend less time asking for updates
             and more time delivering.
           </p>
-          <div className="mt-8 max-w-md">
+          <div className="mx-auto mt-16 max-w-4xl">
             <HeroKanban />
           </div>
         </div>

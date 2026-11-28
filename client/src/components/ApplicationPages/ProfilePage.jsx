@@ -380,7 +380,6 @@ export default function ProfilePage() {
                 const userData = response.data.user;
 
                 setUser(userData);
-                console.log(userData);
 
             } catch (err) {
                 console.error(
