@@ -133,7 +133,7 @@ export default function Footer() {
           <div className="max-w-sm">
             <div className="mb-6 flex items-center gap-3">
               <img
-                src="/logo.webp"
+                src="/logosprintlab.webp"
                 alt="SprintLab logo"
                 className="h-9 w-9 sm:h-11 sm:w-11 shrink-0 aspect-square rounded-lg object-cover"
               />
