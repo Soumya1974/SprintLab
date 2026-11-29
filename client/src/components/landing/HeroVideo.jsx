@@ -78,7 +78,7 @@ export default function HeroVideo() {
                         pausedByScroll.current = false;
                         video.play().catch(() => { });
                     } else if (!started.current && !reduced) {
-                        timer.current = setTimeout(() => video.play().catch(() => { }), 1500);
+                        timer.current = setTimeout(() => video.play().catch(() => { }), 1000);
                     }
                 } else if (!video.paused) {
                     pausedByScroll.current = true;
@@ -123,6 +123,7 @@ export default function HeroVideo() {
                         poster={POSTER_SRC}
                         preload="metadata"
                         muted
+                        loop
                         playsInline
                         aria-label="SprintLab product demo"
                         className="h-full w-full object-contain"

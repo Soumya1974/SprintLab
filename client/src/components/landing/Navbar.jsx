@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Menu, X, ArrowRight } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const LINKS = [
@@ -32,9 +32,9 @@ export default function Navbar() {
         };
     }, [mobileOpen]);
 
-    // slide-in style for menu items, one after another
-    const stagger = (i) => ({ transitionDelay: mobileOpen ? `${100 + i * 60}ms` : "0ms" });
-    const itemClass = `transition-all duration-300 ${mobileOpen ? "opacity-100 translate-x-0" : "opacity-0 translate-x-6"}`;
+    // fade-up stagger for centered menu items
+    const stagger = (i) => ({ transitionDelay: mobileOpen ? `${80 + i * 50}ms` : "0ms" });
+    const itemClass = `transition-all duration-300 ease-out ${mobileOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"}`;
 
     return (
         <>
@@ -98,59 +98,68 @@ export default function Navbar() {
                 </nav>
             </header>
 
-            {/* overlay and drawer are outside <header> on purpose */}
+            {/* full-screen centered mobile menu */}
             <div
-                onClick={closeMenu}
-                className={`md:hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm transition-opacity duration-300 ${
-                    mobileOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-                }`}
-            />
-
-            <aside
-                className={`md:hidden fixed top-0 right-0 z-50 h-dvh w-[85%] max-w-xs bg-white shadow-2xl flex flex-col transition-all duration-300 ease-out ${
-                    mobileOpen ? "translate-x-0 visible" : "translate-x-full invisible"
+                aria-hidden={!mobileOpen}
+                className={`md:hidden fixed inset-0 z-50 bg-white/95 backdrop-blur-md flex flex-col transition-all duration-300 ease-out ${
+                    mobileOpen ? "opacity-100 scale-100 visible" : "opacity-0 scale-95 invisible pointer-events-none"
                 }`}
             >
-                <div className="flex shrink-0 items-center justify-between h-20 px-5 border-b border-slate-200">
-                    <span className="font-semibold text-slate-800 text-lg">Menu</span>
+                <div className="flex shrink-0 items-center justify-between h-20 px-5">
+                    <Link to="/" onClick={closeMenu} className="flex items-center gap-2">
+                        <img
+                            src="/logosprint.webp"
+                            alt="SprintLab logo"
+                            className="h-7 w-7 shrink-0 aspect-square object-cover"
+                        />
+                        <span className="font-semibold text-slate-800 text-2xl">SprintLab</span>
+                    </Link>
+
                     <button
                         onClick={closeMenu}
                         aria-label="Close menu"
-                        className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:rotate-90 transition-all duration-300"
+                        className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 active:scale-90 transition-all"
                     >
-                        <X className="h-5 w-5" />
+                        <X className="h-6 w-6" />
                     </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto px-3 py-3">
-                    {LINKS.map((link, i) => (
-                        <div key={link.label} className={itemClass} style={stagger(i)}>
-                            <a
-                                href={link.href}
-                                onClick={closeMenu}
-                                className="group flex items-center justify-between rounded-lg px-3 py-3.5 text-base font-medium text-slate-700 hover:bg-slate-50"
-                            >
-                                {link.label}
-                                <ArrowRight className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-1" />
-                            </a>
-                        </div>
-                    ))}
-                </div>
+                <div className="flex-1 flex flex-col items-center justify-center px-6 pb-12 text-center">
+                    <div className="w-full max-w-xs flex flex-col items-center gap-2 mb-8">
+                        {LINKS.map((link, i) => (
+                            <div key={link.label} className={`w-full ${itemClass}`} style={stagger(i)}>
+                                <a
+                                    href={link.href}
+                                    onClick={closeMenu}
+                                    className="block w-full rounded-xl px-4 py-3 text-xl font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                                >
+                                    {link.label}
+                                </a>
+                            </div>
+                        ))}
+                    </div>
 
-                <div className={`flex flex-col gap-2.5 p-5 border-t border-slate-200 ${itemClass}`} style={stagger(LINKS.length)}>
-                    <div className="grid grid-cols-2 gap-2.5">
-                        <Link to="/login" onClick={closeMenu} className="text-center text-sm font-medium text-slate-700 py-3 rounded-lg border border-slate-200 hover:bg-slate-50">
+                    <div
+                        className={`w-full max-w-xs flex flex-col gap-3 pt-6 ${itemClass}`}
+                        style={stagger(LINKS.length)}
+                    >
+                        <Link
+                            to="/login"
+                            onClick={closeMenu}
+                            className="w-full text-center text-base font-medium text-slate-700 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors"
+                        >
                             Log in
                         </Link>
-                        <Link to="/signup" onClick={closeMenu} className="text-center text-sm font-medium text-slate-700 py-3 rounded-lg border border-slate-200 hover:bg-slate-50">
+                        <Link
+                            to="/signup"
+                            onClick={closeMenu}
+                            className="w-full text-center text-base font-medium text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.98] py-3 rounded-xl transition-all"
+                        >
                             Sign up
                         </Link>
                     </div>
-                    <Link to="/signup" onClick={closeMenu} className="text-center text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.98] py-3 rounded-lg transition-all">
-                        Get started
-                    </Link>
                 </div>
-            </aside>
+            </div>
 
             <style>{`
                 @keyframes navDrop {

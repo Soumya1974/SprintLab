@@ -6,9 +6,9 @@ export default function NotFound() {
     <div className="min-h-screen w-full bg-white flex flex-col items-center justify-center px-5 font-sans">
       <div className="flex items-center gap-2 mb-10 animate-fade-in">
         <img
-          src="/logo.webp"
+          src="/logosprint.webp"
           alt="SprintLab logo"
-          className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 aspect-square rounded-md object-cover"
+          className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 aspect-square object-cover"
         />
         <span className="font-semibold text-slate-800 text-[17px]">
           SprintLab

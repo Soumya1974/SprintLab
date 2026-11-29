@@ -5,9 +5,9 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
       <div className="hidden lg:flex lg:w-[42%] bg-slate-50 border-r border-slate-200 flex-col justify-between p-10 animate-fade-in">
         <div className="flex items-center gap-2">
           <img
-            src="/logo.webp"
+            src="/logosprint.webp"
             alt="SprintLab logo"
-            className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 aspect-square rounded-md object-cover"
+            className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 aspect-square object-cover"
           />
           <span className="font-semibold text-slate-800 text-[17px]">
             SprintLab
@@ -35,9 +35,9 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
           {/* mobile logo */}
           <div className="lg:hidden flex items-center gap-2 justify-center mb-8">
             <img
-              src="/logo.webp"
+              src="/logosprint.webp"
               alt="SprintLab logo"
-              className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 aspect-square rounded-md object-cover"
+              className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 aspect-square object-cover"
             />
             <span className="font-semibold text-slate-800 text-[17px]">
               SprintLab

@@ -97,9 +97,9 @@ export default function InvitationPage() {
 
                 <div className="flex items-center justify-center gap-2 mb-8">
                     <img
-                        src="/logo.webp"
+                        src="/logosprint.webp"
                         alt="SprintLab logo"
-                        className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 aspect-square rounded-md object-cover"
+                        className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 aspect-square object-cover"
                     />
                     <span className="text-xl font-semibold text-slate-900">
                         SprintLab

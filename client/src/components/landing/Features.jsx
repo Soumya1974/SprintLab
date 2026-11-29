@@ -1,22 +1,23 @@
 import { useEffect, useRef } from "react";
-import { LayoutGrid, Users, Bell } from "lucide-react";
 import HeroKanban from "./HeroKanban";
+
+const BASE = "https://res.cloudinary.com/jekcarsz/image/upload/f_auto,q_auto";
 
 const FEATURES = [
   {
-    icon: LayoutGrid,
+    image: `${BASE}/v1795993637/live_board_jfh9ns.jpg`,
     title: "Live boards",
     description:
       "Move a task from To Do to Done and everyone viewing the board sees the change instantly. No refreshing, no guesswork.",
   },
   {
-    icon: Users,
+    image: `${BASE}/v1795993787/workspace_indvh3.jpg`,
     title: "Focused team workspaces",
     description:
       "Give every team or project its own space. Invite the right people and keep access limited to those who need it.",
   },
   {
-    icon: Bell,
+    image: `${BASE}/v1795993838/notification_lct2qx.jpg`,
     title: "Notifications that matter",
     description:
       "Hear about status changes and comments on the tasks you own, so you can stay informed without the noise.",
@@ -48,11 +49,7 @@ export default function Features() {
           depth += clamp(1 - distance / rects[j].height);
         }
 
-        // parallax offset, from -1 to 1
-        const offset = (rects[i].top - STACK_TOP) / window.innerHeight;
-
         card.style.setProperty("--scale", 1 - depth * 0.04);
-        card.style.setProperty("--shift", `${Math.max(-1, Math.min(offset, 1)) * 60}px`);
       });
     }
 
@@ -88,7 +85,7 @@ export default function Features() {
         </div>
 
         <ul className="min-w-0 pb-6 lg:pb-10">
-          {FEATURES.map(({ icon: Icon, title, description }, i) => (
+          {FEATURES.map(({ image, title, description }, i) => (
             // the <li> sticks, the inner div does the animation
             <li
               key={title}
@@ -96,20 +93,17 @@ export default function Features() {
               className="sticky mb-5 sm:mb-8 lg:mb-10 last:mb-0"
               style={{ top: STACK_TOP + i * STACK_GAP }}
             >
-              <div className="relative overflow-hidden min-h-72 sm:min-h-80 origin-top scale-[var(--scale,1)] rounded-2xl border border-slate-200 bg-white p-6 sm:p-10 shadow-lg shadow-slate-200/60">
-                <span
-                  aria-hidden="true"
-                  className="absolute right-6 bottom-0 text-9xl font-bold text-slate-100 translate-y-[var(--shift,0px)]"
-                >
-                  0{i + 1}
-                </span>
-
-                <div className="relative">
-                  <div className="h-12 w-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-8 translate-y-[calc(var(--shift,0px)*0.2)]">
-                    <Icon className="h-6 w-6" />
-                  </div>
-                  <h3 className="text-xl font-semibold text-slate-800 mb-3">{title}</h3>
-                  <p className="max-w-sm text-base text-slate-500 leading-relaxed">{description}</p>
+              <div className="group origin-top scale-[var(--scale,1)] overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_12px_32px_-12px_rgba(15,23,42,0.14)] transition-colors duration-300 hover:border-blue-300">
+                <div className="aspect-video w-full overflow-hidden bg-slate-100">
+                  <img
+                    src={image}
+                    alt={title}
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out motion-safe:group-hover:-translate-y-[2%] motion-safe:group-hover:scale-110"
+                  />
+                </div>
+                <div className="p-5 sm:p-8">
+                  <h3 className="mb-2 text-xl font-semibold tracking-tight text-slate-900">{title}</h3>
+                  <p className="text-sm leading-relaxed text-slate-500 sm:text-base">{description}</p>
                 </div>
               </div>
             </li>

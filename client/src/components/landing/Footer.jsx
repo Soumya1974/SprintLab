@@ -122,7 +122,11 @@ export default function Footer() {
   );
 
   return (
-    <footer className="relative overflow-hidden border-t border-neutral-800 bg-black bg-[radial-gradient(#404040_1px,transparent_1px)] bg-[size:22px_22px] px-5 sm:px-10 lg:px-12">
+    <footer className="relative overflow-hidden border-t border-neutral-800 bg-black px-5 sm:px-10 lg:px-12">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#262626_1px,transparent_1px),linear-gradient(to_bottom,#262626_1px,transparent_1px)] bg-[size:48px_48px] bg-center [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
+      />
 
       <div className="relative mx-auto max-w-7xl">
 

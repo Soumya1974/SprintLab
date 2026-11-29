@@ -5,6 +5,32 @@ const BASE = "https://res.cloudinary.com/jekcarsz/image/upload";
 const ID = "v1795894938/Screenshot_2026-11-29_010916_hdti6e.png";
 const img = (width) => `${BASE}/f_auto,q_auto,c_limit,w_${width}/${ID}`;
 
+// Each arrow draws its line, then its head, holds, fades and repeats.
+// Without motion (reduced-motion setting) the arrows just stay fully drawn.
+const ARROW_CSS = `
+  @media (prefers-reduced-motion: no-preference) {
+    .cta-line, .cta-head {
+      stroke-dasharray: 1 2;
+      animation: 3s ease-in-out infinite both;
+      animation-delay: inherit;
+    }
+    .cta-line { animation-name: cta-line; }
+    .cta-head { animation-name: cta-head; }
+  }
+  @keyframes cta-line {
+    0% { stroke-dashoffset: 1; opacity: 0; }
+    5% { opacity: 1; }
+    40%, 85% { stroke-dashoffset: 0; opacity: 1; }
+    100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+  @keyframes cta-head {
+    0%, 38% { stroke-dashoffset: 1; opacity: 0; }
+    40% { opacity: 1; }
+    55%, 85% { stroke-dashoffset: 0; opacity: 1; }
+    100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+`;
+
 export default function CtaBanner() {
 
     const NOTES = [
@@ -31,7 +57,7 @@ export default function CtaBanner() {
         },
     ];
 
-    function Arrow({ className }) {
+    function Arrow({ className, delay }) {
         return (
             <svg
                 aria-hidden="true"
@@ -42,15 +68,18 @@ export default function CtaBanner() {
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 className={`h-16 w-16 text-blue-600 ${className}`}
+                style={{ animationDelay: delay }}
             >
-                <path d="M6 6 C 38 8, 52 26, 52 54" />
-                <path d="M44 46 L52 55 L59 45" />
+                <path className="cta-line" pathLength="1" d="M6 6 C 38 8, 52 26, 52 54" />
+                <path className="cta-head" pathLength="1" d="M44 46 L52 55 L59 45" />
             </svg>
         );
     }
 
     return (
         <section className="relative overflow-hidden bg-white px-5 sm:px-6 py-14 sm:py-28">
+            <style>{ARROW_CSS}</style>
+
             {/* faint grid, same as the hero */}
             <div
                 aria-hidden="true"
@@ -104,8 +133,8 @@ export default function CtaBanner() {
                                     <p className="text-sm font-semibold text-slate-800">{i + 1}. {note.title}</p>
                                     <p className="text-xs text-slate-500">{note.text}</p>
                                 </div>
-                                <div className={`absolute z-10 animate-pulse motion-reduce:animate-none ${note.arrow}`}>
-                                    <Arrow className={note.flip} />
+                                <div className={`absolute z-10 ${note.arrow}`}>
+                                    <Arrow className={note.flip} delay={`${i * 0.6}s`} />
                                 </div>
                             </div>
                         ))}

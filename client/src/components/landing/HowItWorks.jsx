@@ -1,135 +1,149 @@
-import { useEffect, useRef } from "react";
-import { Check } from "lucide-react";
+import { MessagesSquare } from "lucide-react";
 
-const STEPS = [
-  {
-    title: "Create a workspace",
-    description: "Give your team or project a dedicated home with its own name and colour.",
-    points: ["Name your workspace", "Pick a colour", "Keep each project separate"],
-  },
-  {
+const BASE = "https://res.cloudinary.com/jekcarsz/image/upload/f_auto,q_auto";
+
+const ITEMS = {
+  team: {
     title: "Invite your team",
-    description: "Bring in the people doing the work and control who has access.",
-    points: ["Add teammates", "Scope access by workspace", "Share one view of the work"],
+    text: "Bring in the people doing the work and control who has access.",
+    image: `${BASE}/v1795992698/team_o9sd00.jpg`,
   },
-  {
+  planning: {
     title: "Plan your sprint",
-    description: "Turn goals into clear tasks so everyone knows what comes next.",
-    points: ["Add tasks to the board", "Assign an owner", "Set due dates"],
+    text: "Turn goals into clear tasks so everyone knows what comes next.",
+    image: `${BASE}/v1795992854/planning_dra2wj.jpg`,
   },
-  {
+  charts: {
+    title: "See real progress",
+    text: "Spot what is pending, in progress and completed at a glance.",
+    image: `${BASE}/v1795992940/charts_yhmhf5.jpg`,
+  },
+  tasks: {
     title: "Move work forward",
-    description: "Drag tasks across stages and let the board reflect real progress.",
-    points: ["Pending", "In Progress", "Completed"],
+    text: "Drag tasks across stages and let the board reflect real progress.",
+    image: `${BASE}/v1795993012/works_zneczo.jpg`,
   },
-  {
-    title: "Talk in real time",
-    description: "Discuss work in SprintLab without losing context across other apps.",
-    points: ["Real-time chat", "Quick team decisions", "Fewer status meetings"],
-  },
-  {
+  notes: {
     title: "Stay informed",
-    description: "Receive updates about the tasks you own and focus on what matters.",
-    points: ["Status changes", "New comments", "Less notification noise"],
+    text: "Receive updates about the tasks you own and focus on what matters.",
+    image: `${BASE}/v1795993177/notes_dqzery.jpg`,
   },
-];
+};
 
-// pinned scrolling only on large, tall screens
-const PIN_QUERY =
-  "(min-width: 1024px) and (min-height: 650px) and (prefers-reduced-motion: no-preference)";
+// The group is rendered twice; sliding by -50% makes the loop seamless.
+const MARQUEE_CSS = `
+  @keyframes hiw-slide { to { transform: translateX(-50%); } }
+  .hiw-track { animation: hiw-slide 45s linear infinite; }
+  .hiw-viewport:active .hiw-track { animation-play-state: paused; }
+  @media (hover: hover) {
+    .hiw-viewport:hover .hiw-track { animation-play-state: paused; }
+  }
+  .hiw-viewport {
+    -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  }
+  @media (max-width: 639px) {
+    .hiw-track { animation-duration: 35s; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hiw-track { animation: none; }
+    .hiw-viewport { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+    .hiw-copy { display: none; }
+  }
+`;
+
+const CARD =
+  "flex flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_12px_32px_-12px_rgba(15,23,42,0.14)] transition-colors duration-300 hover:border-blue-300";
+
+function Caption({ title, text }) {
+  return (
+    <div className="flex flex-1 flex-col justify-center px-4 py-3 sm:px-5">
+      <h3 className="text-base font-semibold tracking-tight text-slate-900 sm:text-lg">{title}</h3>
+      <p className="mt-1 text-[13px] leading-snug text-slate-500 sm:text-sm">{text}</p>
+    </div>
+  );
+}
+
+function ImageCard({ item, tall = false }) {
+  return (
+    <article
+      className={`group ${CARD} ${tall ? "h-[588px] w-[252px] sm:h-[656px] sm:w-[300px]" : "h-[288px] sm:h-[320px]"}`}
+    >
+      <div
+        className={`w-full shrink-0 overflow-hidden bg-slate-100 ${tall ? "aspect-[9/16]" : "aspect-video"}`}
+      >
+        <img
+          src={item.image}
+          alt={item.title}
+          draggable="false"
+          className="h-full w-full object-cover transition-transform duration-700 ease-out motion-safe:group-hover:-translate-y-[2%] motion-safe:group-hover:scale-110"
+        />
+      </div>
+      <Caption {...item} />
+    </article>
+  );
+}
+
+const COLUMN = "flex w-[272px] shrink-0 flex-col gap-3 sm:w-[360px] sm:gap-4";
+
+function Group({ copy = false }) {
+  return (
+    <div
+      aria-hidden={copy || undefined}
+      className={`flex shrink-0 gap-3 pr-3 sm:gap-4 sm:pr-4 ${copy ? "hiw-copy" : ""}`}
+    >
+      <ImageCard item={ITEMS.team} tall />
+      <div className={COLUMN}>
+        <ImageCard item={ITEMS.planning} />
+        <ImageCard item={ITEMS.charts} />
+      </div>
+      <ImageCard item={ITEMS.tasks} tall />
+      <div className={COLUMN}>
+        <ImageCard item={ITEMS.notes} />
+        <article className="flex h-[288px] flex-col justify-between rounded-3xl bg-blue-600 p-6 text-white sm:h-[320px] sm:p-8">
+          <MessagesSquare aria-hidden="true" className="h-8 w-8" strokeWidth={1.75} />
+          <div>
+            <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">Talk in real time</h3>
+            <p className="mt-2 text-sm leading-relaxed text-blue-100">
+              Discuss work in SprintLab without losing context across other apps.
+            </p>
+          </div>
+        </article>
+      </div>
+    </div>
+  );
+}
 
 export default function HowItWorks() {
-  const sectionRef = useRef(null);
-  const viewportRef = useRef(null);
-  const trackRef = useRef(null);
-  const barRef = useRef(null);
-
-  useEffect(() => {
-    const media = window.matchMedia(PIN_QUERY);
-    const section = sectionRef.current;
-    const viewport = viewportRef.current;
-    const track = trackRef.current;
-    let distance = 0;
-    let frame = 0;
-
-    const update = () => {
-      frame = 0;
-      if (!media.matches || !distance) return;
-      const progress = Math.min(Math.max(-section.getBoundingClientRect().top / distance, 0), 1);
-      track.style.transform = `translateX(${-progress * distance}px)`;
-      barRef.current.style.transform = `scaleX(${progress})`;
-    };
-
-    const measure = () => {
-      track.style.transform = "";
-      section.style.height = "";
-      if (!media.matches) return;
-      viewport.scrollLeft = 0;
-      distance = Math.max(track.scrollWidth - viewport.clientWidth, 0);
-      section.style.height = `${window.innerHeight + distance}px`;
-      update();
-    };
-
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-
-    measure();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", measure);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", measure);
-    };
-  }, []);
-
   return (
-    <section ref={sectionRef} id="how-it-works" className="overflow-x-clip bg-slate-50 border-y border-slate-100">
-      <div className="relative py-14 sm:py-20 lg:[@media(min-height:650px)_and_(prefers-reduced-motion:no-preference)]:sticky lg:top-0 lg:[@media(min-height:650px)]:h-screen flex flex-col justify-center">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#e2e8f0_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f0_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]"
-        />
+    <section
+      id="how-it-works"
+      className="relative isolate overflow-hidden border-y border-slate-100 bg-slate-50 py-14 sm:py-20"
+    >
+      <style>{MARQUEE_CSS}</style>
 
-        <div className="relative w-full max-w-6xl mx-auto px-5 sm:px-6 mb-8 sm:mb-10">
-          <h2 className="max-w-2xl text-3xl sm:text-4xl font-semibold text-slate-800 tracking-tight leading-tight">
-            From new workspace to first sprint in minutes
-          </h2>
-        </div>
+      {/* background texture: faded line grid plus a soft blue glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,#cbd5e1_1px,transparent_1px),linear-gradient(to_bottom,#cbd5e1_1px,transparent_1px)] bg-[size:32px_32px] opacity-60 sm:bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_80%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(37,99,235,0.10),transparent)]"
+      />
 
-        <div ref={viewportRef} className="relative w-full min-w-0 overflow-x-auto lg:[@media(min-height:650px)_and_(prefers-reduced-motion:no-preference)]:overflow-hidden snap-x snap-mandatory lg:snap-none">
-          <ol ref={trackRef} className="flex w-max gap-4 sm:gap-5 px-5 sm:px-6 lg:px-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] py-2">
-            {STEPS.map((step, i) => (
-              <li
-                key={step.title}
-                className="group snap-center flex w-[82vw] sm:w-[80vw] max-w-sm flex-col border border-slate-200 bg-white p-6 sm:p-8 transition-all duration-300 hover:-translate-y-1 hover:border-blue-500 hover:shadow-lg hover:shadow-slate-200/60"
-              >
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-sm font-semibold text-blue-600 transition-colors duration-300 group-hover:bg-blue-600 group-hover:text-white">
-                  0{i + 1}
-                </span>
-                <h3 className="mt-8 text-xl font-semibold text-slate-800">{step.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-slate-500">{step.description}</p>
-                <ul className="mt-6 space-y-3 border-t border-slate-100 pt-6">
-                  {step.points.map((point) => (
-                    <li key={point} className="flex items-center gap-3 text-sm text-slate-600">
-                      <Check className="h-4 w-4 shrink-0 text-blue-600" />
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ol>
-        </div>
+      <div className="mx-auto mb-8 w-full max-w-6xl px-5 sm:mb-12 sm:px-6">
+        <h2 className="max-w-2xl text-3xl font-semibold leading-tight tracking-tight text-slate-800 sm:text-4xl">
+          From new workspace to first sprint in minutes
+        </h2>
+      </div>
 
-        <div className="relative hidden lg:block w-full max-w-6xl mx-auto px-6 mt-8">
-          <div className="h-0.5 bg-slate-200">
-            <div ref={barRef} className="h-0.5 origin-left scale-x-0 bg-blue-600" />
-          </div>
+      <div className="hiw-viewport w-full overflow-hidden">
+        <div className="hiw-track flex w-max pb-10 pt-2">
+          <Group />
+          <Group copy />
         </div>
       </div>
-    </section>  
+    </section>
   );
-
 }
