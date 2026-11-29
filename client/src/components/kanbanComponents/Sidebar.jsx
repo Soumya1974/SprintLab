@@ -169,9 +169,9 @@ export default function Sidebar({
           <div className="flex items-center h-16 px-2 overflow-hidden">
             {collapsed ? (
               <img
-                src="/logosprintlab.webp"
+                src="/logosprint.webp"
                 alt="SprintLab logo"
-                className="h-7 w-7 shrink-0 aspect-square rounded-md object-cover mx-auto"
+                className="h-7 w-7 shrink-0 aspect-square object-cover mx-auto"
               />
             ) : (
               <div className="flex flex-col">
