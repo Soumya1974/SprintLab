@@ -1,5 +1,5 @@
 import express from "express";
-import { handleUserSignup, handleUserLogin, handleCreateNewAccessToken, handleUserLogout } from "../controllers/userControllers/authControllers.js";
+import { handleUserSignup, handleUserLogin, handleCreateNewAccessToken, handleUserLogout, handleGoogleAuth } from "../controllers/userControllers/authControllers.js";
 import { handleValidSignUp, handleValidLogin, handleValidEmail } from "../middlewares/authMiddlewares.js";
 import { handleOtpVerification, handleResendOtp } from "../controllers/userControllers/emailVerification.js";
 import { handleUserData } from "../controllers/userControllers/forgotPassword.js";
@@ -19,6 +19,7 @@ authRouter.post('/forgot-password/set-password', handleSetNewPassword);
 
 
 authRouter.post('/login', handleValidLogin, handleUserLogin);
+authRouter.post('/google-auth', handleGoogleAuth);
 authRouter.post('/refresh', handleCreateNewAccessToken);
 authRouter.post('/logout', handleUserLogout);
 

@@ -38,6 +38,12 @@ export const handleUserData = async (req, res) => {
             });
         }
 
+        if (!userData.password) {
+            return res.status(400).json({
+                message: "This account uses Google Sign-In. Please continue with Google.",
+            });
+        }
+
 
         const id = userData._id;
         const otp = generateOtp();

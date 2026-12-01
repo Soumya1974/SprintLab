@@ -23,6 +23,12 @@ export const handleChangeCurrentPassword = async (req, res) => {
             });
         }
 
+        if (!userData.password) {
+            return res.status(400).json({
+                message: "Google accounts do not have a local password to change",
+            });
+        }
+
         const matchedPassword = await bcrypt.compare(current, userData.password);
 
         if (!matchedPassword) return res.status(401).json({
