@@ -9,6 +9,9 @@ import useWorkspaceStore from "../../store/workspaceStore";
 import { Link, useNavigate } from "react-router-dom";
 import GoogleAuthButton from "../../components/authComponents/GoogleAuthButton";
 
+const LOGIN_IMAGE =
+    "https://res.cloudinary.com/jekcarsz/image/upload/f_auto,q_auto,c_limit,w_1200/v1795993637/live_board_jfh9ns.jpg";
+
 export default function Login({ onNavigate }) {
     const [form, setForm] = useState({ email: "", password: "" });
     const [touched, setTouched] = useState({});
@@ -137,21 +140,19 @@ export default function Login({ onNavigate }) {
 
     return (
         <AuthLayout
+            image={LOGIN_IMAGE}
+            imageAlt="SprintLab live boards"
             title="Welcome back"
             subtitle="Log in to continue to your workspace"
             footer={
                 <p className="text-sm text-slate-500">
                     Don&apos;t have an account?{" "}
-                    <button
-                        type="button"
-                        className="font-medium text-blue-600 hover:text-blue-700 transition-colors hover:cursor-pointer duration-150"
+                    <Link
+                        to="/signup"
+                        className="font-medium text-blue-600 hover:text-blue-700 transition-colors duration-150"
                     >
-                        <Link
-                            to="/signup"
-                        >
-                            Sign up
-                        </Link>
-                    </button>
+                        Sign up
+                    </Link>
                 </p>
             }
         >
@@ -187,14 +188,9 @@ export default function Login({ onNavigate }) {
                     rightSlot={
                         <Link
                             to="/forgotpassword"
+                            className="text-xs font-medium text-blue-600 hover:text-blue-700 transition-colors duration-150"
                         >
-                            <button
-                                type="button"
-
-                                className="text-xs font-medium hover:cursor-pointer text-blue-600 hover:text-blue-700 transition-colors duration-150"
-                            >
-                                Forgot password?
-                            </button>
+                            Forgot password?
                         </Link>
                     }
                 />
@@ -212,7 +208,7 @@ export default function Login({ onNavigate }) {
                 <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 disabled:cursor-not-allowed hover:cursor-pointer active:scale-[0.98] text-white text-sm font-medium py-2.5 transition-all duration-150"
+                    className="w-full flex items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 disabled:cursor-not-allowed hover:cursor-pointer active:scale-[0.98] text-white text-sm font-medium py-2.5 transition-all duration-150"
                 >
                     {submitting ? (
                         <>
