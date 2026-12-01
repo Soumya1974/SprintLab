@@ -1,23 +1,24 @@
 import { useEffect, useRef } from "react";
 import HeroKanban from "./HeroKanban";
 
-const BASE = "https://res.cloudinary.com/jekcarsz/image/upload/f_auto,q_auto";
+const BASE = "https://res.cloudinary.com/jekcarsz/image/upload";
+const img = (id, width) => `${BASE}/f_auto,q_auto,c_limit,w_${width}/${id}`;
 
 const FEATURES = [
   {
-    image: `${BASE}/v1795993637/live_board_jfh9ns.jpg`,
+    id: "v1795993637/live_board_jfh9ns.jpg",
     title: "Live boards",
     description:
       "Move a task from To Do to Done and everyone viewing the board sees the change instantly. No refreshing, no guesswork.",
   },
   {
-    image: `${BASE}/v1795993787/workspace_indvh3.jpg`,
+    id: "v1795993787/workspace_indvh3.jpg",
     title: "Focused team workspaces",
     description:
       "Give every team or project its own space. Invite the right people and keep access limited to those who need it.",
   },
   {
-    image: `${BASE}/v1795993838/notification_lct2qx.jpg`,
+    id: "v1795993838/notification_lct2qx.jpg",
     title: "Notifications that matter",
     description:
       "Hear about status changes and comments on the tasks you own, so you can stay informed without the noise.",
@@ -85,7 +86,7 @@ export default function Features() {
         </div>
 
         <ul className="min-w-0 pb-6 lg:pb-10">
-          {FEATURES.map(({ image, title, description }, i) => (
+          {FEATURES.map(({ id, title, description }, i) => (
             // the <li> sticks, the inner div does the animation
             <li
               key={title}
@@ -93,11 +94,15 @@ export default function Features() {
               className="sticky mb-5 sm:mb-8 lg:mb-10 last:mb-0"
               style={{ top: STACK_TOP + i * STACK_GAP }}
             >
-              <div className="group origin-top scale-[var(--scale,1)] overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_12px_32px_-12px_rgba(15,23,42,0.14)] transition-colors duration-300 hover:border-blue-300">
+              <div className="group origin-top will-change-transform scale-[var(--scale,1)] overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_12px_32px_-12px_rgba(15,23,42,0.14)] transition-colors duration-300 hover:border-blue-300">
                 <div className="aspect-video w-full overflow-hidden bg-slate-100">
                   <img
-                    src={image}
+                    src={img(id, 800)}
+                    srcSet={`${img(id, 480)} 480w, ${img(id, 800)} 800w, ${img(id, 1200)} 1200w`}
+                    sizes="(min-width: 1024px) 540px, 100vw"
                     alt={title}
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover transition-transform duration-700 ease-out motion-safe:group-hover:-translate-y-[2%] motion-safe:group-hover:scale-110"
                   />
                 </div>

@@ -1,39 +1,40 @@
 import { MessagesSquare } from "lucide-react";
 
-const BASE = "https://res.cloudinary.com/jekcarsz/image/upload/f_auto,q_auto";
+const BASE = "https://res.cloudinary.com/jekcarsz/image/upload";
+const img = (id, width) => `${BASE}/f_auto,q_auto,c_limit,w_${width}/${id}`;
 
 const ITEMS = {
   team: {
     title: "Invite your team",
     text: "Bring in the people doing the work and control who has access.",
-    image: `${BASE}/v1795992698/team_o9sd00.jpg`,
+    id: "v1795992698/team_o9sd00.jpg",
   },
   planning: {
     title: "Plan your sprint",
     text: "Turn goals into clear tasks so everyone knows what comes next.",
-    image: `${BASE}/v1795992854/planning_dra2wj.jpg`,
+    id: "v1795992854/planning_dra2wj.jpg",
   },
   charts: {
     title: "See real progress",
     text: "Spot what is pending, in progress and completed at a glance.",
-    image: `${BASE}/v1795992940/charts_yhmhf5.jpg`,
+    id: "v1795992940/charts_yhmhf5.jpg",
   },
   tasks: {
     title: "Move work forward",
     text: "Drag tasks across stages and let the board reflect real progress.",
-    image: `${BASE}/v1795993012/works_zneczo.jpg`,
+    id: "v1795993012/works_zneczo.jpg",
   },
   notes: {
     title: "Stay informed",
     text: "Receive updates about the tasks you own and focus on what matters.",
-    image: `${BASE}/v1795993177/notes_dqzery.jpg`,
+    id: "v1795993177/notes_dqzery.jpg",
   },
 };
 
 // The group is rendered twice; sliding by -50% makes the loop seamless.
 const MARQUEE_CSS = `
   @keyframes hiw-slide { to { transform: translateX(-50%); } }
-  .hiw-track { animation: hiw-slide 45s linear infinite; }
+  .hiw-track { animation: hiw-slide 45s linear infinite; will-change: transform; }
   .hiw-viewport:active .hiw-track { animation-play-state: paused; }
   @media (hover: hover) {
     .hiw-viewport:hover .hiw-track { animation-play-state: paused; }
@@ -73,8 +74,12 @@ function ImageCard({ item, tall = false }) {
         className={`w-full shrink-0 overflow-hidden bg-slate-100 ${tall ? "aspect-[9/16]" : "aspect-video"}`}
       >
         <img
-          src={item.image}
+          src={img(item.id, 640)}
+          srcSet={`${img(item.id, 400)} 400w, ${img(item.id, 720)} 720w`}
+          sizes={tall ? "(min-width: 640px) 300px, 252px" : "(min-width: 640px) 360px, 272px"}
           alt={item.title}
+          loading="lazy"
+          decoding="async"
           draggable="false"
           className="h-full w-full object-cover transition-transform duration-700 ease-out motion-safe:group-hover:-translate-y-[2%] motion-safe:group-hover:scale-110"
         />

@@ -12,6 +12,7 @@ import {
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import useAuthStore from "../../store/authStore";
 import api from "../../api/axios";
+import GoogleAuthButton from "../../components/authComponents/GoogleAuthButton";
 
 export default function Signup() {
 
@@ -262,6 +263,8 @@ export default function Signup() {
           )}
         </button>
       </form>
+
+      <GoogleAuthButton mode="signup" />
     </AuthLayout>
   );
 }

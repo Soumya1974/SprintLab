@@ -1,7 +1,8 @@
 import { useState } from "react";
 
-const IMAGE =
-    "https://res.cloudinary.com/jekcarsz/image/upload/f_auto,q_auto/v1795994310/easy_xtxhyr.jpg";
+const BASE = "https://res.cloudinary.com/jekcarsz/image/upload";
+const ID = "v1795994310/easy_xtxhyr.jpg";
+const img = (width) => `${BASE}/f_auto,q_auto,c_limit,w_${width}/${ID}`;
 
 const ITEMS = [
     {
@@ -81,7 +82,9 @@ export default function SprintLabAccordion() {
                         Everything you need to organise work, collaborate with your team and keep projects moving.
                     </p>
                     <img
-                        src={IMAGE}
+                        src={img(1024)}
+                        srcSet={`${img(640)} 640w, ${img(1024)} 1024w, ${img(1280)} 1280w`}
+                        sizes="(min-width: 1024px) 640px, 100vw"
                         alt="SprintLab teamwork"
                         loading="lazy"
                         decoding="async"

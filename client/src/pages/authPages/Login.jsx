@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 import api from "../../api/axios";
 import useWorkspaceStore from "../../store/workspaceStore";
 import { Link, useNavigate } from "react-router-dom";
+import GoogleAuthButton from "../../components/authComponents/GoogleAuthButton";
 
 export default function Login({ onNavigate }) {
     const [form, setForm] = useState({ email: "", password: "" });
@@ -223,6 +224,8 @@ export default function Login({ onNavigate }) {
                     )}
                 </button>
             </form>
+
+            <GoogleAuthButton mode="signin" />
         </AuthLayout>
     );
 }
