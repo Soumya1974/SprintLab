@@ -69,16 +69,7 @@ export default function AuthLayout({
       <div className="flex-1 flex items-center justify-center px-5 sm:px-8 py-10">
         <div className="w-full max-w-md animate-fade-in-up">
           {/* Top navigation bar */}
-          <div className="flex items-center justify-between mb-6">
-            <button
-              type="button"
-              onClick={handleBack}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Back
-            </button>
-
+          <div className="flex items-center justify-between lg:justify-start mb-6">
             <Link to="/" className="lg:hidden flex items-center gap-2">
               <img
                 src="/logosprint.webp"
@@ -89,6 +80,15 @@ export default function AuthLayout({
                 SprintLab
               </span>
             </Link>
+
+            <button
+              type="button"
+              onClick={handleBack}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back
+            </button>
           </div>
 
           <h1 className="text-2xl font-semibold text-slate-900 tracking-tight mb-1.5">
