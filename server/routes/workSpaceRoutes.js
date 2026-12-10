@@ -23,6 +23,7 @@ import {
   handleDeleteInvitation,
   handleGetInvitationDetails,
   handleGetWorkspaceInvitations,
+  handleRejectInvitation,
   handleSendInvitation,
 } from "../controllers/workspaceController/invitationDetails.js";
 import { handleValidEmail } from "../middlewares/authMiddlewares.js";
@@ -57,6 +58,7 @@ workspaceRouter.get("/workspaces/:workspaceData/invitations", handleAccessToken,
 workspaceRouter.delete("/workspaces/:workspaceData/invitations/:invitationId", handleAccessToken, handleDeleteInvitation);
 workspaceRouter.get("/invitations/:token", handleGetInvitationDetails);
 workspaceRouter.post("/accept-invitations/:token", handleAccessToken, handleAcceptInvitation);
+workspaceRouter.post("/reject-invitations/:token", handleRejectInvitation);
 
 workspaceRouter.get("/activity/:workspaceId", handleAccessToken, handleGetWorkspaceActivities);
 

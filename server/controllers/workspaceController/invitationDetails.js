@@ -53,7 +53,11 @@ export const handleSendInvitation = async (req, res) => {
         });
 
         if (existingInvitation) {
-            if (existingInvitation.expiresAt < Date.now()) {
+            if (
+                existingInvitation.status === "rejected" ||
+                existingInvitation.status === "expired" ||
+                existingInvitation.expiresAt < Date.now()
+            ) {
                 await Invitation.findByIdAndDelete(existingInvitation._id);
             } else {
                 return res.status(400).json({
@@ -274,12 +278,18 @@ export const handleAcceptInvitation = async (req, res) => {
         const { id } = req.user;
 
         const invitation = await Invitation.findOne({ token })
-            .populate("workspaceId", "title members")
+            .populate("workspaceId", "title owner members")
             .populate("userData", "name avatar")
 
         if (!invitation) {
             return res.status(404).json({
                 message: "Unable to find invitation"
+            });
+        }
+
+        if (!invitation.workspaceId) {
+            return res.status(404).json({
+                message: "Workspace no longer exists"
             });
         }
 
@@ -298,16 +308,20 @@ export const handleAcceptInvitation = async (req, res) => {
             });
         }
 
+        const isOwner = invitation.workspaceId.owner?.toString() === req.user.id;
         const alreadyMember = invitation.workspaceId.members.some(
-            member => member.user.toString() === req.user.id
+            member => member.user?.toString() === req.user.id
         );
 
-        if (alreadyMember) {
+        if (isOwner || alreadyMember) {
             return res.status(400).json({
                 message: "You are already a member"
             });
         }
 
+        invitation.workspaceId.members = invitation.workspaceId.members.filter(
+            (m) => Boolean(m.user)
+        );
         invitation.workspaceId.members.push({
             user: req.user.id,
             role: invitation.role
@@ -336,12 +350,20 @@ export const handleAcceptInvitation = async (req, res) => {
             }
         });
 
-        const populatedActivity = await Activity.findById(activity._id);
+        const populatedActivity = await Activity.findById(activity._id).populate("userId", "name avatar");
+        const updatedWorkspace = await Workspace.findById(invitation.workspaceId._id)
+            .populate("owner", "name email avatar")
+            .populate("members.user", "name email avatar");
 
-        io.to(populatedActivity.workspaceId.toString()).emit(
-            "activity:new",
-            populatedActivity
-        );
+        if (updatedWorkspace) {
+            io.to(invitation.workspaceId._id.toString()).emit("workspace:updated", updatedWorkspace);
+        }
+        if (populatedActivity) {
+            io.to(populatedActivity.workspaceId.toString()).emit(
+                "activity:new",
+                populatedActivity
+            );
+        }
 
         return res.status(200).json({
             message: `You have joined as ${invitation.role}`
@@ -355,3 +377,42 @@ export const handleAcceptInvitation = async (req, res) => {
         });
     }
 }
+
+export const handleRejectInvitation = async (req, res) => {
+    try {
+        const { token } = req.params;
+
+        const invitation = await Invitation.findOne({ token });
+        if (!invitation) {
+            return res.status(404).json({
+                message: "Unable to find invitation",
+            });
+        }
+
+        if (invitation.expiresAt < new Date()) {
+            invitation.status = "expired";
+            await invitation.save();
+            return res.status(400).json({
+                message: "Invitation has expired",
+            });
+        }
+
+        if (invitation.status !== "pending") {
+            return res.status(400).json({
+                message: "Invitation is no longer valid",
+            });
+        }
+
+        invitation.status = "rejected";
+        await invitation.save();
+
+        return res.status(200).json({
+            message: "Invitation declined",
+        });
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({
+            message: "Internal Server Error",
+        });
+    }
+};

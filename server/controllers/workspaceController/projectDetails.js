@@ -467,6 +467,7 @@ export const handleRemoveWorkspaceMember = async (req, res) => {
     const participantIdsBefore = getWorkspaceParticipantIds(workspace);
 
     workspace.members.splice(targetIndex, 1);
+    workspace.members = workspace.members.filter((m) => Boolean(m.user));
     await Promise.all([
       workspace.save(),
       Project.updateMany(
