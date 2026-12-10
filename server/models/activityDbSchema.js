@@ -20,6 +20,8 @@ const activitySchema = new mongoose.Schema(
       required: true,
       enum: [
         "WORKSPACE_CREATED",
+        "WORKSPACE_UPDATED",
+        "WORKSPACE_OWNERSHIP_TRANSFERRED",
         "TASK_CREATED",
         "TASK_UPDATED",
         "TASK_DELETED",

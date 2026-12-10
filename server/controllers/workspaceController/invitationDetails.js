@@ -1,4 +1,5 @@
 import { User } from "../../models/userDbSchema.js";
+import { invalidateWorkspaceCache } from "../../utils/cache.js";
 import { Workspace } from "../../models/workSpaceDbSchema.js";
 import { Invitation } from "../../models/invitationDbSchema.js";
 import crypto from "crypto";
@@ -232,6 +233,7 @@ export const handleAcceptInvitation = async (req, res) => {
         });
 
         await invitation.workspaceId.save();
+        await invalidateWorkspaceCache(invitation.workspaceId._id);
 
         invitation.status = "accepted";
         await invitation.save();
