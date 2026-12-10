@@ -1,5 +1,6 @@
 import { User } from "../../models/userDbSchema.js";
 import { invalidateWorkspaceCache } from "../../utils/cache.js";
+import { canEditWorkspace, findAuthorizedWorkspace, isValidObjectId } from "../../utils/workspaceAuth.js";
 import { Workspace } from "../../models/workSpaceDbSchema.js";
 import { Invitation } from "../../models/invitationDbSchema.js";
 import crypto from "crypto";
@@ -34,17 +35,14 @@ export const handleSendInvitation = async (req, res) => {
 
         const normalizedEmail = email.toLowerCase().trim();
 
-        const workspace = await Workspace.findById(workspaceId);
-
-        if (!workspace) {
-            return res.status(404).json({
-                message: "Workspace not found"
-            });
+        const { workspace, error } = await findAuthorizedWorkspace(workspaceId, id);
+        if (error) {
+            return res.status(error.status).json({ message: error.message });
         }
 
-        if (workspace.owner.toString() !== id) {
+        if (!canEditWorkspace(workspace, id)) {
             return res.status(403).json({
-                message: "You are not authorized to send invitations"
+                message: "Only workspace owners and team members can send invitations"
             });
         }
 
@@ -99,17 +97,22 @@ export const handleSendInvitation = async (req, res) => {
         const inviteLink =
             `${process.env.FRONTEND_URL}/invite/${token}`;
 
-        await transporter.sendMail({
-            from: `"SprintLab" <${process.env.EMAIL_ID}>`,
-            to: normalizedEmail,
-            subject: "SprintLab Invitation",
-            text: `You have been invited to join ${workspace.title}.`,
-            html: getInviteEmailTemplate({
-                role,
-                inviteLink,
-                workspaceName: workspace.title
-            })
-        });
+        try {
+            await transporter.sendMail({
+                from: `"SprintLab" <${process.env.EMAIL_ID}>`,
+                to: normalizedEmail,
+                subject: "SprintLab Invitation",
+                text: `You have been invited to join ${workspace.title}.`,
+                html: getInviteEmailTemplate({
+                    role,
+                    inviteLink,
+                    workspaceName: workspace.title
+                })
+            });
+        } catch (mailErr) {
+            await Invitation.findByIdAndDelete(invitation._id);
+            throw mailErr;
+        }
 
         const activity = await logActivity({
             workspaceId: invitation.workspaceId,
@@ -131,7 +134,8 @@ export const handleSendInvitation = async (req, res) => {
         );
 
         return res.status(200).json({
-            message: "Invitation sent successfully"
+            message: "Invitation sent successfully",
+            invitation,
         });
 
     }
@@ -143,6 +147,82 @@ export const handleSendInvitation = async (req, res) => {
         })
     }
 }
+
+export const handleGetWorkspaceInvitations = async (req, res) => {
+    try {
+        const workspaceId = req.params.workspaceData;
+        const { id } = req.user;
+
+        const { workspace, error } = await findAuthorizedWorkspace(workspaceId, id);
+        if (error) {
+            return res.status(error.status).json({ message: error.message });
+        }
+
+        if (!canEditWorkspace(workspace, id)) {
+            return res.status(403).json({
+                message: "Only workspace owners and team members can view invitations",
+            });
+        }
+
+        const now = new Date();
+        const invitations = await Invitation.find({ workspaceId })
+            .populate("invitedBy", "name email")
+            .sort({ createdAt: -1 })
+            .lean();
+
+        const normalized = invitations.map((inv) => ({
+            ...inv,
+            status:
+                inv.status === "pending" && inv.expiresAt && new Date(inv.expiresAt) < now
+                    ? "expired"
+                    : inv.status,
+        }));
+
+        return res.status(200).json({ invitations: normalized });
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({ message: err.message || "Failed to load invitations" });
+    }
+};
+
+export const handleDeleteInvitation = async (req, res) => {
+    try {
+        const { workspaceData: workspaceId, invitationId } = req.params;
+        const { id } = req.user;
+
+        if (!isValidObjectId(invitationId)) {
+            return res.status(400).json({ message: "Invalid invitation ID" });
+        }
+
+        const { workspace, error } = await findAuthorizedWorkspace(workspaceId, id);
+        if (error) {
+            return res.status(error.status).json({ message: error.message });
+        }
+
+        if (!canEditWorkspace(workspace, id)) {
+            return res.status(403).json({
+                message: "Only workspace owners and team members can delete invitations",
+            });
+        }
+
+        const deleted = await Invitation.findOneAndDelete({
+            _id: invitationId,
+            workspaceId,
+        });
+
+        if (!deleted) {
+            return res.status(404).json({ message: "Invitation not found" });
+        }
+
+        return res.status(200).json({
+            message: "Invitation deleted successfully",
+            invitationId,
+        });
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({ message: err.message || "Failed to delete invitation" });
+    }
+};
 
 export const handleGetInvitationDetails = async (req, res) => {
     try {

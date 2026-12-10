@@ -408,6 +408,8 @@ export const handleUpdateTaskStatus = async (req, res) => {
       targetType: "Task",
       details: {
         taskTitle: task.title,
+        previousStatus,
+        currentStatus: status,
         from: previousStatus,
         to: status,
       },

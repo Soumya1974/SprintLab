@@ -20,7 +20,9 @@ import {
 import { handleGetNotes, handleNotesData } from "../controllers/workspaceController/notesDetails.js";
 import {
   handleAcceptInvitation,
+  handleDeleteInvitation,
   handleGetInvitationDetails,
+  handleGetWorkspaceInvitations,
   handleSendInvitation,
 } from "../controllers/workspaceController/invitationDetails.js";
 import { handleValidEmail } from "../middlewares/authMiddlewares.js";
@@ -51,6 +53,8 @@ workspaceRouter.put("/post-notes/:workspaceData", handleAccessToken, handleNotes
 workspaceRouter.get("/get-notes/:workspaceData", handleAccessToken, handleGetNotes);
 
 workspaceRouter.post("/workspaces/:workspaceData/invite", handleAccessToken, handleValidEmail, handleSendInvitation);
+workspaceRouter.get("/workspaces/:workspaceData/invitations", handleAccessToken, handleGetWorkspaceInvitations);
+workspaceRouter.delete("/workspaces/:workspaceData/invitations/:invitationId", handleAccessToken, handleDeleteInvitation);
 workspaceRouter.get("/invitations/:token", handleGetInvitationDetails);
 workspaceRouter.post("/accept-invitations/:token", handleAccessToken, handleAcceptInvitation);
 
