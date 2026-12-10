@@ -68,7 +68,7 @@ export const handleSendInvitation = async (req, res) => {
 
         if (existingUser) {
             const alreadyMember = workspace.members.some(
-                member => member.user.toString() === existingUser._id.toString()
+                member => member.user?.toString() === existingUser._id.toString()
             );
 
             if (alreadyMember) {
