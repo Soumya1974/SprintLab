@@ -6,6 +6,7 @@ import {
   handleGetWorkspaceById,
   handleGetWorkspaceDashboard,
   handleProjectDetails,
+  handleRemoveWorkspaceMember,
   handleTransferWorkspaceOwnership,
   handleUpdateWorkspace,
 } from "../controllers/workspaceController/projectDetails.js";
@@ -37,6 +38,7 @@ workspaceRouter.get("/workspaces/dashboard/:workspaceId", handleAccessToken, han
 workspaceRouter.get("/workspaces/:workspaceId", handleAccessToken, handleGetWorkspaceById);
 workspaceRouter.patch("/workspaces/:workspaceId", handleAccessToken, handleUpdateWorkspace);
 workspaceRouter.patch("/workspaces/:workspaceId/owner", handleAccessToken, handleTransferWorkspaceOwnership);
+workspaceRouter.delete("/workspaces/:workspaceId/members/:memberId", handleAccessToken, handleRemoveWorkspaceMember);
 workspaceRouter.delete("/workspaces/:workspaceId", handleAccessToken, handleDeleteWorkspace);
 
 workspaceRouter.post("/workspaces/add-task/:workspaceData", handleAccessToken, handlePostTask);

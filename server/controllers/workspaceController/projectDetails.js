@@ -426,6 +426,86 @@ export const handleDeleteWorkspace = async (req, res) => {
   }
 };
 
+export const handleRemoveWorkspaceMember = async (req, res) => {
+  try {
+    const { workspaceId, memberId } = req.params;
+    const { id: userId } = req.user;
+
+    if (!isValidObjectId(memberId)) {
+      return res.status(400).json({ message: "Invalid member ID" });
+    }
+
+    const { workspace, error } = await findAuthorizedWorkspace(workspaceId, userId, {
+      populate: true,
+    });
+    if (error) {
+      return res.status(error.status).json({ message: error.message });
+    }
+
+    if (!canEditWorkspace(workspace, userId)) {
+      return res.status(403).json({
+        message: "Only workspace owners and team members can remove members",
+      });
+    }
+
+    const ownerId = extractId(workspace.owner);
+    if (memberId === ownerId) {
+      return res.status(400).json({
+        message: "Cannot remove the workspace owner",
+      });
+    }
+
+    const targetIndex = workspace.members.findIndex(
+      (m) => extractId(m.user) === memberId
+    );
+    if (targetIndex === -1) {
+      return res.status(404).json({ message: "Member not found in this workspace" });
+    }
+
+    const removedMember = workspace.members[targetIndex];
+    const removedName = removedMember.user?.name || "Member";
+    const participantIdsBefore = getWorkspaceParticipantIds(workspace);
+
+    workspace.members.splice(targetIndex, 1);
+    await Promise.all([
+      workspace.save(),
+      Project.updateMany(
+        { workflowId: workspace._id, assignedTo: memberId },
+        { assignedTo: null }
+      ),
+    ]);
+
+    const populated = await Workspace.findById(workspace._id)
+      .populate("owner", "name email avatar")
+      .populate("members.user", "name email avatar");
+
+    await invalidateWorkspaceCache(workspace._id, participantIdsBefore);
+
+    const activity = await logActivity({
+      workspaceId: workspace._id,
+      userId,
+      action: "MEMBER_REMOVED",
+      targetId: memberId,
+      targetType: "Member",
+      details: { memberName: removedName },
+    });
+
+    const populatedActivity = await Activity.findById(activity._id).populate("userId", "name avatar");
+    io.to(workspace._id.toString()).emit("workspace:updated", populated);
+    if (populatedActivity) {
+      io.to(workspace._id.toString()).emit("activity:new", populatedActivity);
+    }
+
+    return res.status(200).json({
+      message: `${removedName} removed from workspace`,
+      workspace: populated,
+    });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: err.message });
+  }
+};
+
 const toStatusKey = (status = "") => {
   const normalized = String(status).toLowerCase().trim();
   if (normalized.includes("progress")) return "in-progress";
