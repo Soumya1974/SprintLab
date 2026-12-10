@@ -6,6 +6,7 @@ import { io } from "../../socket.js";
 import { logActivity } from "../../utils/logActivity.js";
 import { CACHE_TTL, getCache, setCache, invalidateWorkspaceCache } from "../../utils/cache.js";
 import {
+  canEditWorkspace,
   extractId,
   findAuthorizedWorkspace,
   getWorkspaceParticipantIds,
@@ -82,6 +83,12 @@ export const handleCreateComment = async (req, res) => {
     });
     if (error) {
       return res.status(error.status).json({ message: error.message });
+    }
+
+    if (!canEditWorkspace(workspace, userId)) {
+      return res.status(403).json({
+        message: "Viewers have read-only access and cannot post comments",
+      });
     }
 
     const trimmed = String(content || "").trim();
