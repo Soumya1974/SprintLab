@@ -34,6 +34,7 @@ export const handleSendInvitation = async (req, res) => {
         const { id } = req.user;
 
         const normalizedEmail = email.toLowerCase().trim();
+        console.log(normalizedEmail);
 
         const { workspace, error } = await findAuthorizedWorkspace(workspaceId, id);
         if (error) {
