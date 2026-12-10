@@ -183,7 +183,7 @@ function TransferOwnershipModal({ members, currentOwnerId, workspaceTitle, onClo
     );
 
     const selectedMember = members.find((m) => m._id === selectedMemberId);
-    const canConfirm = selectedMemberId && confirmText === "TRANSFER";
+    const canConfirm = selectedMemberId && confirmText.trim().toUpperCase() === "TRANSFER";
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
@@ -251,7 +251,7 @@ function TransferOwnershipModal({ members, currentOwnerId, workspaceTitle, onClo
                                 className="mt-2"
                                 value={confirmText}
                                 onChange={(e) => setConfirmText(e.target.value)}
-                                placeholder="Tranfer"
+                                placeholder="Transfer"
                             />
                         </div>
                     )}
@@ -362,6 +362,7 @@ export default function ProjectSettings() {
     const [deleteSubmitting, setDeleteSubmitting] = useState(false);
 
     const currentUser = useWorkspaceStore((state) => state.user);
+    const setUser = useWorkspaceStore((state) => state.setUser);
     const storeWorkspaceId = useWorkspaceStore((state) => state.workspaceData);
     const refreshWorkspaces = useWorkspaceStore((state) => state.refreshWorkspaces);
     const clearWorkspaceData = useWorkspaceStore((state) => state.clearWorkspaceData);
@@ -380,12 +381,22 @@ export default function ProjectSettings() {
         );
     }, [title, description, dueDate, workspace]);
 
-    // Fetch workspace list on mount
+    // Fetch user (if missing on direct load/refresh) and workspace list on mount
     useEffect(() => {
         let mounted = true;
         setWorkspacesLoading(true);
-        api.get("/api/workspaces/get-projects", { params: { all: "true" } })
-            .then((res) => {
+
+        const userPromise = currentUser
+            ? Promise.resolve(null)
+            : api.get("/api/users/profile/get-userdata").then((res) => {
+                  if (mounted && res.data?.user) setUser(res.data.user);
+              });
+
+        Promise.all([
+            userPromise,
+            api.get("/api/workspaces/get-projects", { params: { all: "true" } }),
+        ])
+            .then(([, res]) => {
                 if (!mounted) return;
                 const list = res.data.userProjects || [];
                 setWorkspaces(list);

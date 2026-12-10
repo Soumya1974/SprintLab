@@ -662,8 +662,9 @@ export default function TaskBoard({ onToggle, maximized }) {
 
   return (
     <div
-      className={`flex w-full h-188 flex-col p-4 ${maximized ? "bg-transparent" : "bg-white border border-slate-200"
-        }`}
+      className={`flex w-full flex-col p-4 bg-white border border-slate-200 ${
+        maximized ? "flex-1 min-h-0 h-full" : "h-188"
+      }`}
     >
       <div className="flex shrink-0 items-center justify-between flex-wrap gap-3 mb-3">
         <h2 className="text-base font-semibold text-slate-800">Tasks Overview</h2>
@@ -799,10 +800,7 @@ export default function TaskBoard({ onToggle, maximized }) {
       ) : (
         <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
           <div
-            className={`scrollbar-hide flex flex-1 min-h-0 flex-col gap-6 sm:flex-row ${maximized
-              ? "overflow-visible"
-              : "overflow-y-auto overflow-x-hidden"
-              }`}
+            className="scrollbar-hide flex flex-1 min-h-0 flex-col gap-6 sm:flex-row overflow-y-auto overflow-x-hidden"
           >
             {STAGES.map((stage) => (
               <Column

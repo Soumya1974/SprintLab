@@ -122,41 +122,36 @@ export default function Footer() {
   );
 
   return (
-    <footer className="relative overflow-hidden border-t border-neutral-800 bg-black px-5 sm:px-10 lg:px-12">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#262626_1px,transparent_1px),linear-gradient(to_bottom,#262626_1px,transparent_1px)] bg-[size:48px_48px] bg-center [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
-      />
-
+    <footer className="relative overflow-hidden border-t border-neutral-800 bg-gradient-to-b from-neutral-900 via-neutral-950 to-black px-5 sm:px-10 lg:px-12">
       <div className="relative mx-auto max-w-7xl">
 
         {/* Main footer */}
-        <div className="grid grid-cols-1 gap-10 py-14 sm:py-20 md:grid-cols-[1.2fr_2fr] md:gap-24 lg:py-24">
+        <div className="grid grid-cols-1 gap-8 py-10 sm:py-12 md:grid-cols-[1.2fr_2fr] md:gap-16">
 
           {/* Brand */}
           <div className="max-w-sm">
-            <div className="mb-6 flex items-center gap-3">
+            <div className="mb-3 flex items-center gap-3">
               <img
                 src="/logosprint.webp"
                 alt="SprintLab logo"
-                className="h-9 w-9 sm:h-11 sm:w-11 shrink-0 aspect-square object-cover"
+                className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 aspect-square object-cover"
               />
-              <span className="text-2xl font-semibold tracking-tight text-white">
+              <span className="text-xl font-semibold tracking-tight text-white">
                 SprintLab
               </span>
             </div>
 
-            <p className="max-w-xs text-sm leading-7 text-neutral-400">
+            <p className="max-w-xs text-xs sm:text-sm leading-6 text-neutral-400">
               One workspace for your team to plan work, track progress
               and get things done together.
             </p>
           </div>
 
           {/* Navigation */}
-          <div className="grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-8">
+          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 sm:gap-8">
             {COLUMNS.map((col) => (
               <div key={col.title}>
-                <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.16em] text-white">
+                <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-white">
                   {col.title}
                 </h3>
 
@@ -169,7 +164,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom footer */}
-        <div className="flex flex-col gap-4 border-t border-neutral-800 py-8 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-neutral-800 py-5 sm:flex-row sm:items-center sm:justify-between">
 
           <p className="text-xs text-neutral-500">
             © {new Date().getFullYear()} SprintLab. All rights reserved.

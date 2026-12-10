@@ -132,6 +132,11 @@ export default function ProjectDetail() {
         <ProjectHeader
           workspace={workspace}
           onlineUsers={onlineUsers}
+          onWorkspaceUpdated={(updatedWs) =>
+            setDashboardData((prev) =>
+              prev ? { ...prev, workspace: updatedWs } : prev
+            )
+          }
         />
 
         <div className="flex-1 overflow-y-auto scrollbar-hide">
@@ -185,9 +190,9 @@ export default function ProjectDetail() {
 
           ) : (
 
-            <main className="flex h-full w-full flex-1">
+            <main className="flex min-h-0 min-w-0 w-full flex-1">
 
-              <div className="flex h-full w-full flex-1 p-4">
+              <div className="flex min-h-0 min-w-0 w-full flex-1 p-4">
 
                 {maximized === "task" && (
                   <TaskBoard

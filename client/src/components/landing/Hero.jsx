@@ -18,11 +18,6 @@ export default function Hero() {
     return (
         <section className="relative overflow-hidden pt-20 pb-14 sm:pb-28">
             <AnnouncementBanner />
-            {/* Faint grid behind the heading */}
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[linear-gradient(to_right,#e2e8f0_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f0_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_35%_60%_at_50%_40%,black,transparent)]"
-            />
 
             <div className="relative max-w-6xl mx-auto px-5 sm:px-6 pt-8 sm:pt-20">
                 {/* Centered text */}
@@ -70,7 +65,7 @@ export default function Hero() {
                 </div>
 
                 {/* Kanban at the bottom */}
-                <div className="scale-[var(--outer,1)] mt-10 sm:mt-16 rounded-2xl sm:rounded-3xl border border-slate-200 bg-slate-100 bg-[linear-gradient(to_right,#e2e8f0_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f0_1px,transparent_1px)] bg-[size:32px_32px] bg-center p-2.5 sm:p-8">
+                <div className="scale-[var(--outer,1)] mt-10 sm:mt-16 rounded-2xl sm:rounded-3xl border border-slate-200 bg-slate-100 p-2.5 sm:p-8">
                     <div className="animate-fade-in-up [animation-delay:120ms]">
                         <HeroVideo />
                     </div>
