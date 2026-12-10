@@ -161,9 +161,11 @@ export default function ProjectCard({ projectData, onEdit }) {
 
   const currentUserId = currentUser?._id?.toString?.() || currentUser?.id?.toString?.();
   const ownerId = owner?._id?.toString?.() || owner?.toString?.();
-  const nonOwnerMembers = members.filter(
-    (m) => (m.user?._id?.toString?.() || m.user?.toString?.() || m._id?.toString?.()) !== ownerId
-  );
+  const nonOwnerMembers = members.filter((m) => {
+    const u = m.user && typeof m.user === "object" ? m.user : null;
+    if (!u || !u._id || !u.name) return false;
+    return u._id.toString() !== ownerId;
+  });
   const currentMember = members.find(
     (m) => (m.user?._id?.toString?.() || m.user?.toString?.()) === currentUserId
   );
