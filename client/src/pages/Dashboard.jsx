@@ -230,6 +230,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (
+      active === "dashboard" &&
       !didInitDefaultWorkspace.current &&
       !workspaceData &&
       allWorkspaces.length > 0
@@ -244,6 +245,7 @@ export default function Dashboard() {
       return;
     }
   }, [
+    active,
     workspaceData,
     allWorkspaces,
     selectWorkspace,

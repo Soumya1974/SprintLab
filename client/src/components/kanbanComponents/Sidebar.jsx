@@ -249,6 +249,7 @@ export default function Sidebar({
               <div className="relative">
                 <button
                   onClick={() => {
+                    useWorkspaceStore.getState().clearWorkspaceData();
                     setActive("workspaces");
                     setWorkspacesOpen(!workspacesOpen);
                   }}

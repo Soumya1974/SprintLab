@@ -243,32 +243,32 @@ export default function ProjectHeader({
       </div>
 
 
-      {/* Right side */}
+      {/* Right side — scrollable on mobile */}
 
-      <div className="flex items-center gap-4">
+      <div className="flex w-full sm:w-auto items-center gap-2 sm:gap-3 overflow-x-auto scrollbar-hide pb-1 sm:pb-0">
 
         {/* Online members & roles component */}
         {membersList.length > 0 && (
-          <div className="relative border-r border-slate-200 pr-4" ref={membersRef}>
+          <div className="relative shrink-0 sm:border-r sm:border-slate-200 sm:pr-3" ref={membersRef}>
             <button
               type="button"
               onClick={() => setMembersOpen((prev) => !prev)}
-              className="inline-flex items-center gap-2 border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              <Users className="h-3.5 w-3.5 text-slate-500" />
+              <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" />
+              <Users className="h-3.5 w-3.5 text-slate-500 shrink-0" />
               <span>
                 {onlineCount}/{membersList.length} online
               </span>
               <ChevronDown
-                className={`h-3.5 w-3.5 text-slate-400 transition-transform duration-150 ${
+                className={`h-3.5 w-3.5 text-slate-400 shrink-0 transition-transform duration-150 ${
                   membersOpen ? "rotate-180" : ""
                 }`}
               />
             </button>
 
             {membersOpen && (
-              <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-72 border border-slate-200 bg-white shadow-xl">
+              <div className="fixed inset-x-4 top-28 sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+8px)] z-50 sm:w-72 border border-slate-200 bg-white shadow-xl">
                 <div className="flex items-center justify-between border-b border-slate-100 px-3.5 py-2.5">
                   <span className="text-xs font-semibold text-slate-800">
                     Workspace Members ({membersList.length})
@@ -348,46 +348,46 @@ export default function ProjectHeader({
 
         {/* Buttons */}
 
-        <div className="flex gap-2">
+        <div className="flex shrink-0 items-center gap-2">
 
           <button
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:bg-slate-200 border border-slate-200 active:scale-95 px-3.5 py-2 hover:cursor-pointer transition-colors duration-150"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-200 border border-slate-200 active:scale-95 px-3 py-2 sm:px-3.5 hover:cursor-pointer transition-colors duration-150"
             onClick={clearWorkspaceData}
           >
-            <LogOutIcon className="h-4 w-4" />
+            <LogOutIcon className="h-4 w-4 shrink-0" />
             Back
           </button>
 
 
           {canManage && (
             <button
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:bg-slate-200 border border-slate-200 active:scale-95 px-3.5 py-2 hover:cursor-pointer transition-colors duration-150"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-200 border border-slate-200 active:scale-95 px-3 py-2 sm:px-3.5 hover:cursor-pointer transition-colors duration-150"
               onClick={() => setIsOpen(true)}
               ref={inviteBtnRef}
             >
-              <UserPlus className="h-4 w-4" />
+              <UserPlus className="h-4 w-4 shrink-0" />
               Invite
             </button>
           )}
 
 
-          <div className="relative" ref={settingsRef}>
+          <div className="relative shrink-0" ref={settingsRef}>
             <button
               type="button"
               onClick={() => setSettingsOpen((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 active:scale-95 px-3.5 py-2 hover:cursor-pointer transition-all duration-150"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs sm:text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 active:scale-95 px-3 py-2 sm:px-3.5 hover:cursor-pointer transition-all duration-150"
             >
-              <Settings className="h-4 w-4" />
+              <Settings className="h-4 w-4 shrink-0" />
               Settings
               <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 ${
                   settingsOpen ? "rotate-180" : ""
                 }`}
               />
             </button>
 
             {settingsOpen && (
-              <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-56 border border-slate-200 bg-white py-1.5 shadow-xl">
+              <div className="fixed right-4 top-28 sm:absolute sm:right-0 sm:top-[calc(100%+8px)] z-50 w-56 border border-slate-200 bg-white py-1.5 shadow-xl">
                 {canManage ? (
                   <>
                     <button
