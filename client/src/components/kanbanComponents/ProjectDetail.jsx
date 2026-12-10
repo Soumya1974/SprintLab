@@ -78,18 +78,19 @@ export default function ProjectDetail() {
       setOnlineUsers(users);
     };
 
-    socket.on(
-      "workspace:online-users",
-      handleOnlineUsers
-    );
+    const handleWorkspaceUpdated = (updatedWs) => {
+      if (!updatedWs || updatedWs._id?.toString?.() !== workspaceId?.toString?.()) return;
+      setDashboardData((prev) => (prev ? { ...prev, workspace: updatedWs } : prev));
+    };
+
+    socket.on("workspace:online-users", handleOnlineUsers);
+    socket.on("workspace:updated", handleWorkspaceUpdated);
 
     return () => {
-      socket.off(
-        "workspace:online-users",
-        handleOnlineUsers
-      );
+      socket.off("workspace:online-users", handleOnlineUsers);
+      socket.off("workspace:updated", handleWorkspaceUpdated);
     };
-  }, []);
+  }, [workspaceId]);
 
   // --------------------------------------------------
   // SOCKET WORKSPACE

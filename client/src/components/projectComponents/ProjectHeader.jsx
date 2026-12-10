@@ -8,6 +8,7 @@ import {
   X,
   Loader2,
   Search,
+  Users,
 } from "lucide-react";
 
 import useWorkspaceStore from "../../store/workspaceStore";
@@ -15,7 +16,6 @@ import InviteModal from "../../Modals/InviteModal";
 import { socket } from "../../socket";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { UserProfileAvatar } from "./UserProfileModal";
 import toast from "react-hot-toast";
 import api from "../../api/axios";
 
@@ -26,6 +26,7 @@ export default function ProjectHeader({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [membersOpen, setMembersOpen] = useState(false);
   const [showTaskDeleteModal, setShowTaskDeleteModal] = useState(false);
   const [showMemberModal, setShowMemberModal] = useState(false);
   const [tasks, setTasks] = useState([]);
@@ -39,10 +40,11 @@ export default function ProjectHeader({
 
   const inviteBtnRef = useRef(null);
   const settingsRef = useRef(null);
+  const membersRef = useRef(null);
 
-  const restorePreviousWorkspace =
+  const clearWorkspaceData =
     useWorkspaceStore(
-      (state) => state.restorePreviousWorkspace
+      (state) => state.clearWorkspaceData
     );
   const currentUser = useWorkspaceStore((state) => state.user);
   const refreshWorkspaces = useWorkspaceStore((state) => state.refreshWorkspaces);
@@ -62,6 +64,9 @@ export default function ProjectHeader({
     function handleOutside(e) {
       if (settingsRef.current && !settingsRef.current.contains(e.target)) {
         setSettingsOpen(false);
+      }
+      if (membersRef.current && !membersRef.current.contains(e.target)) {
+        setMembersOpen(false);
       }
     }
     document.addEventListener("mousedown", handleOutside);
@@ -140,12 +145,9 @@ export default function ProjectHeader({
     typeof workspace.owner === "object" &&
     workspace.owner._id
   ) {
-    const ownerId =
-      workspace.owner._id.toString();
-
-    seenIds.add(ownerId);
-
-    membersList.push(workspace.owner);
+    const ownerIdStr = workspace.owner._id.toString();
+    seenIds.add(ownerIdStr);
+    membersList.push({ ...workspace.owner, workspaceRole: "Owner" });
   }
 
   // Add members
@@ -157,11 +159,11 @@ export default function ProjectHeader({
       user._id &&
       !seenIds.has(user._id.toString())
     ) {
-      seenIds.add(
-        user._id.toString()
-      );
-
-      membersList.push(user);
+      seenIds.add(user._id.toString());
+      membersList.push({
+        ...user,
+        workspaceRole: member.role === "team" ? "Member" : "Viewer",
+      });
     }
   }
 
@@ -245,73 +247,101 @@ export default function ProjectHeader({
 
       <div className="flex items-center gap-4">
 
-        {/* Online members */}
-
+        {/* Online members & roles component */}
         {membersList.length > 0 && (
+          <div className="relative border-r border-slate-200 pr-4" ref={membersRef}>
+            <button
+              type="button"
+              onClick={() => setMembersOpen((prev) => !prev)}
+              className="inline-flex items-center gap-2 border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              <Users className="h-3.5 w-3.5 text-slate-500" />
+              <span>
+                {onlineCount}/{membersList.length} online
+              </span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 text-slate-400 transition-transform duration-150 ${
+                  membersOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
 
-          <div className="flex items-center gap-2 border-r border-slate-200 pr-4">
+            {membersOpen && (
+              <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-72 border border-slate-200 bg-white shadow-xl">
+                <div className="flex items-center justify-between border-b border-slate-100 px-3.5 py-2.5">
+                  <span className="text-xs font-semibold text-slate-800">
+                    Workspace Members ({membersList.length})
+                  </span>
+                  <span className="text-[11px] font-medium text-emerald-600">
+                    {onlineCount} online
+                  </span>
+                </div>
 
-            <div className="flex items-center -space-x-1.5 overflow-hidden">
+                <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
+                  {membersList.map((member) => {
+                    const isOnline = onlineUserIds.has(member._id?.toString());
+                    const initial = member.name ? member.name.charAt(0).toUpperCase() : "?";
 
-              {membersList.map((member) => {
+                    return (
+                      <div
+                        key={member._id}
+                        className="flex items-center justify-between gap-2.5 px-3.5 py-2.5"
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <div className="relative h-8 w-8 shrink-0 rounded-full bg-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center">
+                            {member.avatar ? (
+                              <img
+                                src={member.avatar}
+                                alt={member.name}
+                                className="h-full w-full rounded-full object-cover"
+                              />
+                            ) : (
+                              initial
+                            )}
+                            <span
+                              className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-white ${
+                                isOnline ? "bg-emerald-500" : "bg-slate-300"
+                              }`}
+                            />
+                          </div>
 
-                const isOnline =
-                  onlineUserIds.has(
-                    member._id?.toString()
-                  );
-
-                const initial =
-                  member.name
-                    ? member.name
-                        .charAt(0)
-                        .toUpperCase()
-                    : "?";
-
-                return (
-                  <UserProfileAvatar
-                    key={member._id}
-                    user={member}
-                  >
-
-                    <div
-                      title={`${member.name} (${isOnline ? "Online" : "Offline"})`}
-                      className="relative inline-block h-8 w-8 rounded-full border border-white bg-slate-200 text-slate-700 text-xs font-medium shrink-0"
-                    >
-
-                      {member.avatar ? (
-
-                        <img
-                          src={member.avatar}
-                          alt={member.name}
-                          className="h-full w-full rounded-full object-cover"
-                        />
-
-                      ) : (
-
-                        <div className="flex h-full w-full items-center justify-center rounded-full bg-slate-200 text-slate-700 font-semibold">
-
-                          {initial}
-
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-semibold text-slate-800">
+                              {member.name}
+                            </p>
+                            <span
+                              className={`inline-flex items-center gap-1 text-[10px] font-medium ${
+                                isOnline ? "text-emerald-600" : "text-slate-400"
+                              }`}
+                            >
+                              <span
+                                className={`h-1.5 w-1.5 rounded-full ${
+                                  isOnline ? "bg-emerald-500" : "bg-slate-300"
+                                }`}
+                              />
+                              {isOnline ? "Online" : "Offline"}
+                            </span>
+                          </div>
                         </div>
 
-                      )}
-
-                      {isOnline && (
-                        <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
-                      )}
-
-                    </div>
-
-                  </UserProfileAvatar>
-                );
-              })}
-
-            </div>
-
-            <span className="text-xs text-slate-500 font-medium ml-1">
-              {onlineCount} online
-            </span>
-
+                        <span
+                          className={`shrink-0 border px-2 py-0.5 text-[10px] font-semibold ${
+                            member.workspaceRole === "Owner"
+                              ? "border-blue-200 bg-blue-50 text-blue-700"
+                              : member.workspaceRole === "Member"
+                              ? "border-slate-200 bg-slate-50 text-slate-700"
+                              : "border-amber-200 bg-amber-50 text-amber-700"
+                          }`}
+                        >
+                          {member.workspaceRole}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -322,7 +352,7 @@ export default function ProjectHeader({
 
           <button
             className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:bg-slate-200 border border-slate-200 active:scale-95 px-3.5 py-2 hover:cursor-pointer transition-colors duration-150"
-            onClick={restorePreviousWorkspace}
+            onClick={clearWorkspaceData}
           >
             <LogOutIcon className="h-4 w-4" />
             Back

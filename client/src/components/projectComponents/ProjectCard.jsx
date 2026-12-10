@@ -161,6 +161,9 @@ export default function ProjectCard({ projectData, onEdit }) {
 
   const currentUserId = currentUser?._id?.toString?.() || currentUser?.id?.toString?.();
   const ownerId = owner?._id?.toString?.() || owner?.toString?.();
+  const nonOwnerMembers = members.filter(
+    (m) => (m.user?._id?.toString?.() || m.user?.toString?.() || m._id?.toString?.()) !== ownerId
+  );
   const currentMember = members.find(
     (m) => (m.user?._id?.toString?.() || m.user?.toString?.()) === currentUserId
   );
@@ -228,22 +231,22 @@ export default function ProjectCard({ projectData, onEdit }) {
         <button
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
-          className="flex shrink-0 items-center gap-1 text-xs font-medium text-slate-500 hover:text-blue-600"
+          className="flex shrink-0 items-center gap-1 text-xs font-medium text-slate-500 hover:text-blue-600 cursor-pointer"
           title={isExpanded ? "Collapse member list" : "Expand member list"}
         >
           <Users className="h-3.5 w-3.5 text-slate-400" />
-          {members.length}
+          {nonOwnerMembers.length}
           {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
         </button>
       </div>
 
       {isExpanded ? (
-        <div className="mb-3 cursor-pointer" onClick={() => setIsExpanded(true)}>
-          <StackedAvatars members={members} />
+        <div className="mb-3">
+          <ExpandedMemberList members={nonOwnerMembers} />
         </div>
       ) : (
-        <div className="mb-3">
-          <ExpandedMemberList members={members} />
+        <div className="mb-3 cursor-pointer" onClick={() => setIsExpanded(true)}>
+          <StackedAvatars members={nonOwnerMembers} />
         </div>
       )}
 
