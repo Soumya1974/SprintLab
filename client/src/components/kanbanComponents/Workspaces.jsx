@@ -9,10 +9,15 @@ import CreateProjectModal from "../../Modals/CreateProjectModal";
 import ProjectDetail from "./ProjectDetail";
 import useWorkspaceStore from "../../store/workspaceStore";
 import ProjectCardSkeleton from "../ProjectCardSkeleton";
+import PaginationControls from "../PaginationControls";
+import EditWorkspaceModal from "../../Modals/EditWorkspaceModal";
 
 export default function Workspaces() {
   const [projectData, setProjectData] = useState([]);
+  const [pagination, setPagination] = useState(null);
+  const [page, setPage] = useState(1);
   const [isProjectForm, setProjectForm] = useState(false);
+  const [editingWorkspace, setEditingWorkspace] = useState(null);
   const [viewMode, setViewMode] = useState("card"); // "card" (default), "list", "note"
 
   // Filter and Sort states
@@ -27,19 +32,33 @@ export default function Workspaces() {
   const workspaceData = useWorkspaceStore(
     (state) => state.workspaceData
   );
+  const workspaceRefreshKey = useWorkspaceStore(
+    (state) => state.workspaceRefreshKey
+  );
+  const refreshWorkspaces = useWorkspaceStore(
+    (state) => state.refreshWorkspaces
+  );
 
   const selectedWorkspace = projectData.find(
     (project) => project._id === workspaceData
   );
 
-  const handleGetdata = async () => {
+  const handleGetdata = async (targetPage = page) => {
+    setLoading(true);
     try {
-      const response = await api.get(
-        "/api/workspaces/get-projects"
-      );
+      const response = await api.get("/api/workspaces/get-projects", {
+        params: {
+          page: targetPage,
+          limit: 10,
+          search: searchQuery.trim() || undefined,
+          status: filterStatus !== "all" ? filterStatus : undefined,
+          dueSoon: filterDue7Days ? "true" : undefined,
+          sortBy: sortBy !== "default" ? sortBy : undefined,
+        },
+      });
 
       setProjectData(response.data.userProjects || []);
-      
+      setPagination(response.data.pagination || null);
     } catch (err) {
       switch (err.response?.status) {
         case 400:
@@ -59,50 +78,14 @@ export default function Workspaces() {
   };
 
   useEffect(() => {
-    handleGetdata();
-  }, []);
+    setPage(1);
+  }, [searchQuery, filterStatus, filterDue7Days, sortBy]);
 
-  // Compute filtered & sorted projects
-  const filteredProjects = projectData
-    .filter((project) => {
-      // Search query filter
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchTitle = project.title?.toLowerCase().includes(q);
-        const matchDesc = project.description?.toLowerCase().includes(q);
-        if (!matchTitle && !matchDesc) return false;
-      }
+  useEffect(() => {
+    handleGetdata(page);
+  }, [page, searchQuery, filterStatus, filterDue7Days, sortBy, workspaceRefreshKey]);
 
-      // Status filter
-      if (filterStatus !== "all" && project.status !== filterStatus) {
-        return false;
-      }
-
-      // Due date under 7 days filter
-      if (filterDue7Days) {
-        if (!project.dueDate) return false;
-        const due = new Date(project.dueDate).getTime();
-        const now = new Date().getTime();
-        const diffDays = (due - now) / (1000 * 60 * 60 * 24);
-        if (diffDays < -1 || diffDays > 7) return false;
-      }
-
-      return true;
-    })
-    .sort((a, b) => {
-      if (sortBy === "mostMembers") {
-        return (b.members?.length || 0) - (a.members?.length || 0);
-      }
-      if (sortBy === "dueSoon") {
-        if (!a.dueDate) return 1;
-        if (!b.dueDate) return -1;
-        return new Date(a.dueDate) - new Date(b.dueDate);
-      }
-      if (sortBy === "title") {
-        return (a.title || "").localeCompare(b.title || "");
-      }
-      return 0;
-    });
+  const filteredProjects = projectData;
 
   const hasActiveFilters =
     filterStatus !== "all" || filterDue7Days || sortBy !== "default" || searchQuery.trim() !== "";
@@ -129,7 +112,7 @@ export default function Workspaces() {
                     Workspaces
                   </h1>
                   <span className="bg-blue-50 text-blue-700 text-xs font-semibold px-2.5 py-0.5 border border-blue-200/80 shrink-0">
-                    {filteredProjects.length}
+                    {pagination?.totalRecords ?? filteredProjects.length}
                   </span>
               </div>
 
@@ -289,6 +272,7 @@ export default function Workspaces() {
                         <ProjectCard
                           key={project._id}
                           projectData={project}
+                          onEdit={(ws) => setEditingWorkspace(ws)}
                         />
                       ))}
                     </div>
@@ -301,6 +285,12 @@ export default function Workspaces() {
                   {viewMode === "note" && (
                     <ProjectTimelineView projects={filteredProjects} />
                   )}
+
+                  <PaginationControls
+                    pagination={pagination}
+                    onPageChange={setPage}
+                    className="px-5 pb-6"
+                  />
                 </>
               ) : (
                 <div className="mx-5 flex flex-col items-center justify-center text-center bg-slate-50/60 border border-slate-200 py-16 px-6 animate-fade-in-up">
@@ -354,7 +344,18 @@ export default function Workspaces() {
       {isProjectForm && (
         <CreateProjectModal
           onClose={() => setProjectForm(false)}
-          handleGetData={handleGetdata}
+          handleGetData={() => handleGetdata(1)}
+        />
+      )}
+
+      {editingWorkspace && (
+        <EditWorkspaceModal
+          workspace={editingWorkspace}
+          onClose={() => setEditingWorkspace(null)}
+          onUpdated={() => {
+            refreshWorkspaces();
+            handleGetdata(page);
+          }}
         />
       )}
     </div>

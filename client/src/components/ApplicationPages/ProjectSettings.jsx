@@ -8,65 +8,45 @@ import {
     Check,
     AlertCircle,
     Loader2,
-    FileText,
     CalendarClock,
-    Users,
     ArrowRightLeft,
     Search,
     X,
+    Trash2,
 } from "lucide-react";
+import api from "../../api/axios";
+import useWorkspaceStore from "../../store/workspaceStore";
 
 const CARD = "border border-[#E5E7EB] bg-white";
 
-// ---- Mock data shape — swap for real API calls ----------------------------
-// GET /api/workspaces               -> [{ _id, title }]
-// GET /api/workspaces/:id           -> { _id, title, description, dueDate, owner, members: [{ _id, name, email, role, avatar }] }
-// PATCH /api/workspaces/:id         -> { title, description, dueDate }
-// PATCH /api/workspaces/:id/owner   -> { newOwnerId }
-// DELETE /api/workspaces/:id
-const MOCK_WORKSPACES = [
-    { _id: "ws_1", title: "SprintLab Core" },
-    { _id: "ws_2", title: "Veda AI" },
-    { _id: "ws_3", title: "CashFlow" },
-];
+function toDateInputValue(date) {
+    if (!date) return "";
+    const d = new Date(date);
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toISOString().split("T")[0];
+}
 
-const MOCK_WORKSPACE_DETAILS = {
-    ws_1: {
-        _id: "ws_1",
-        title: "SprintLab Core",
-        description: "Main product workspace for the SprintLab project management platform.",
-        dueDate: "2026-12-31",
-        owner: "u_1",
-        members: [
-            { _id: "u_1", name: "Soumya Ranjan Sahoo", email: "soumya.sahoo@example.com", role: "Owner" },
-            { _id: "u_2", name: "Ankita Das", email: "ankita.das@example.com", role: "Admin" },
-            { _id: "u_3", name: "Rahul Nayak", email: "rahul.nayak@example.com", role: "Member" },
-            { _id: "u_4", name: "Priya Mishra", email: "priya.mishra@example.com", role: "Viewer" },
-        ],
-    },
-    ws_2: {
-        _id: "ws_2",
-        title: "Veda AI",
-        description: "AI research and prototyping workspace.",
-        dueDate: "2026-06-30",
-        owner: "u_1",
-        members: [
-            { _id: "u_1", name: "Soumya Ranjan Sahoo", email: "soumya.sahoo@example.com", role: "Owner" },
-            { _id: "u_5", name: "Kabir Sethi", email: "kabir.sethi@example.com", role: "Member" },
-        ],
-    },
-    ws_3: {
-        _id: "ws_3",
-        title: "CashFlow",
-        description: "",
-        dueDate: "",
-        owner: "u_1",
-        members: [
-            { _id: "u_1", name: "Soumya Ranjan Sahoo", email: "soumya.sahoo@example.com", role: "Owner" },
-        ],
-    },
-};
-// -----------------------------------------------------------------------------
+function normalizeWorkspace(ws) {
+    if (!ws) return null;
+    const ownerId = ws.owner?._id?.toString?.() || ws.owner?.toString?.() || "";
+    const members = (ws.members || []).map((m) => {
+        const u = m.user && typeof m.user === "object" ? m.user : { _id: m.user, name: "Member", email: "" };
+        const uid = u._id?.toString?.() || "";
+        return {
+            _id: uid,
+            name: u.name || "Member",
+            email: u.email || "",
+            rawRole: m.role,
+            role: uid === ownerId ? "Owner" : m.role === "team" ? "Team" : "Viewer",
+        };
+    });
+    return {
+        ...ws,
+        ownerId,
+        dueDateInput: toDateInputValue(ws.dueDate),
+        members,
+    };
+}
 
 function initialOf(name) {
     return name?.charAt(0)?.toUpperCase() || "U";
@@ -369,58 +349,104 @@ export default function ProjectSettings() {
     const [fieldErrors, setFieldErrors] = useState({});
     const [saving, setSaving] = useState(false);
 
+    // Task management state
+    const [tasks, setTasks] = useState([]);
+    const [tasksLoading, setTasksLoading] = useState(false);
+    const [deletingTask, setDeletingTask] = useState(null);
+    const [taskDeleteSubmitting, setTaskDeleteSubmitting] = useState(false);
+
     // Danger zone state
     const [showTransferModal, setShowTransferModal] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [transferSubmitting, setTransferSubmitting] = useState(false);
     const [deleteSubmitting, setDeleteSubmitting] = useState(false);
 
+    const currentUser = useWorkspaceStore((state) => state.user);
+    const storeWorkspaceId = useWorkspaceStore((state) => state.workspaceData);
+    const refreshWorkspaces = useWorkspaceStore((state) => state.refreshWorkspaces);
+    const clearWorkspaceData = useWorkspaceStore((state) => state.clearWorkspaceData);
+
+    const currentUserId = currentUser?._id?.toString?.() || currentUser?.id?.toString?.();
+    const isOwner = Boolean(workspace && currentUserId && workspace.ownerId === currentUserId);
+    const currentMember = workspace?.members?.find((m) => m._id === currentUserId);
+    const canEdit = isOwner || currentMember?.rawRole === "team";
+
     const isDirty = useMemo(() => {
         if (!workspace) return false;
         return (
             title !== workspace.title ||
             description !== (workspace.description || "") ||
-            dueDate !== (workspace.dueDate || "")
+            dueDate !== (workspace.dueDateInput || "")
         );
     }, [title, description, dueDate, workspace]);
 
     // Fetch workspace list on mount
     useEffect(() => {
+        let mounted = true;
         setWorkspacesLoading(true);
-        // e.g. api.get("/api/workspaces").then(res => setWorkspaces(res.data))
-        const timer = setTimeout(() => {
-            setWorkspaces(MOCK_WORKSPACES);
-            setWorkspacesLoading(false);
-            setSelectedWorkspaceId(MOCK_WORKSPACES[0]._id);
-        }, 500);
-        return () => clearTimeout(timer);
+        api.get("/api/workspaces/get-projects", { params: { all: "true" } })
+            .then((res) => {
+                if (!mounted) return;
+                const list = res.data.userProjects || [];
+                setWorkspaces(list);
+                const preferred =
+                    list.find((w) => w._id === storeWorkspaceId)?._id || list[0]?._id || null;
+                setSelectedWorkspaceId(preferred);
+            })
+            .catch(() => {
+                if (!mounted) return;
+                toast.error("Failed to load workspaces");
+            })
+            .finally(() => {
+                if (mounted) setWorkspacesLoading(false);
+            });
+        return () => {
+            mounted = false;
+        };
     }, []);
 
-    // Fetch selected workspace's current data
+    // Fetch selected workspace's current data & tasks
     useEffect(() => {
-        if (!selectedWorkspaceId) return;
+        if (!selectedWorkspaceId) {
+            setWorkspace(null);
+            setTasks([]);
+            return;
+        }
 
+        let mounted = true;
         setWorkspaceLoading(true);
+        setTasksLoading(true);
         setWorkspaceError("");
         setFieldErrors({});
 
-        // e.g. api.get(`/api/workspaces/${selectedWorkspaceId}`).then(res => ...)
-        const timer = setTimeout(() => {
-            const data = MOCK_WORKSPACE_DETAILS[selectedWorkspaceId];
-            if (!data) {
-                setWorkspaceError("Unable to load this workspace. Please try again.");
+        Promise.all([
+            api.get(`/api/workspaces/${selectedWorkspaceId}`),
+            api.get(`/api/workspaces/get-task/${selectedWorkspaceId}`, { params: { page: 1, limit: 50 } }),
+        ])
+            .then(([wsRes, taskRes]) => {
+                if (!mounted) return;
+                const normalized = normalizeWorkspace(wsRes.data.workspace);
+                setWorkspace(normalized);
+                setTitle(normalized.title || "");
+                setDescription(normalized.description || "");
+                setDueDate(normalized.dueDateInput || "");
+                setTasks(taskRes.data.projectData || []);
+            })
+            .catch((err) => {
+                if (!mounted) return;
+                setWorkspaceError(err.response?.data?.message || "Unable to load this workspace.");
                 setWorkspace(null);
-                setWorkspaceLoading(false);
-                return;
-            }
-            setWorkspace(data);
-            setTitle(data.title);
-            setDescription(data.description || "");
-            setDueDate(data.dueDate || "");
-            setWorkspaceLoading(false);
-        }, 450);
+            })
+            .finally(() => {
+                if (mounted) {
+                    setWorkspaceLoading(false);
+                    setTasksLoading(false);
+                }
+            });
 
-        return () => clearTimeout(timer);
+        return () => {
+            mounted = false;
+        };
     }, [selectedWorkspaceId]);
 
     const validateFields = () => {
@@ -428,23 +454,14 @@ export default function ProjectSettings() {
 
         if (!title.trim()) {
             errors.title = "Workspace title is required";
-        } else if (title.trim().length < 3) {
-            errors.title = "Title must be at least 3 characters";
-        } else if (title.trim().length > 30) {
-            errors.title = "Title must be under 30 characters";
+        } else if (title.trim().length < 2) {
+            errors.title = "Title must be at least 2 characters";
+        } else if (title.trim().length > 60) {
+            errors.title = "Title must be under 60 characters";
         }
 
-        if (description.length > 100) {
-            errors.description = "Description must be under 100 characters";
-        }
-
-        if (dueDate) {
-            const selected = new Date(dueDate);
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            if (selected < today) {
-                errors.dueDate = "Due date can't be in the past";
-            }
+        if (description.length > 500) {
+            errors.description = "Description must be under 500 characters";
         }
 
         setFieldErrors(errors);
@@ -452,6 +469,10 @@ export default function ProjectSettings() {
     };
 
     const handleSave = async () => {
+        if (!canEdit) {
+            toast.error("Viewers have read-only access");
+            return;
+        }
         if (!validateFields()) {
             toast.error("Please fix the highlighted fields");
             return;
@@ -459,9 +480,17 @@ export default function ProjectSettings() {
 
         setSaving(true);
         try {
-            // e.g. await api.patch(`/api/workspaces/${selectedWorkspaceId}`, { title, description, dueDate })
-            await new Promise((resolve) => setTimeout(resolve, 700));
-            setWorkspace((prev) => ({ ...prev, title, description, dueDate }));
+            const res = await api.patch(
+                `/api/workspaces/${selectedWorkspaceId}`,
+                { title: title.trim(), description: description.trim(), dueDate: dueDate || null },
+                { withCredentials: true }
+            );
+            const normalized = normalizeWorkspace(res.data.workspace);
+            setWorkspace(normalized);
+            setWorkspaces((prev) =>
+                prev.map((w) => (w._id === selectedWorkspaceId ? { ...w, title: normalized.title } : w))
+            );
+            refreshWorkspaces();
             toast.success("Workspace settings saved");
         } catch (err) {
             toast.error(err?.response?.data?.message || "Failed to save changes");
@@ -474,23 +503,21 @@ export default function ProjectSettings() {
         if (!workspace) return;
         setTitle(workspace.title);
         setDescription(workspace.description || "");
-        setDueDate(workspace.dueDate || "");
+        setDueDate(workspace.dueDateInput || "");
         setFieldErrors({});
     };
 
     const handleTransferOwnership = async (newOwnerId) => {
         setTransferSubmitting(true);
         try {
-            // e.g. await api.patch(`/api/workspaces/${selectedWorkspaceId}/owner`, { newOwnerId })
-            await new Promise((resolve) => setTimeout(resolve, 800));
-            setWorkspace((prev) => ({
-                ...prev,
-                owner: newOwnerId,
-                members: prev.members.map((m) => ({
-                    ...m,
-                    role: m._id === newOwnerId ? "Owner" : m.role === "Owner" ? "Admin" : m.role,
-                })),
-            }));
+            const res = await api.patch(
+                `/api/workspaces/${selectedWorkspaceId}/owner`,
+                { newOwnerId },
+                { withCredentials: true }
+            );
+            const normalized = normalizeWorkspace(res.data.workspace);
+            setWorkspace(normalized);
+            refreshWorkspaces();
             toast.success("Ownership transferred");
             setShowTransferModal(false);
         } catch (err) {
@@ -500,16 +527,40 @@ export default function ProjectSettings() {
         }
     };
 
+    const handleDeleteTask = async () => {
+        if (!deletingTask) return;
+        setTaskDeleteSubmitting(true);
+        try {
+            await api.delete(`/api/tasks/${deletingTask._id}/${selectedWorkspaceId}`, {
+                withCredentials: true,
+            });
+            setTasks((prev) => prev.filter((t) => t._id !== deletingTask._id));
+            refreshWorkspaces();
+            toast.success("Task deleted");
+            setDeletingTask(null);
+        } catch (err) {
+            toast.error(err?.response?.data?.message || "Failed to delete task");
+        } finally {
+            setTaskDeleteSubmitting(false);
+        }
+    };
+
     const handleDeleteWorkspace = async () => {
         setDeleteSubmitting(true);
         try {
-            // e.g. await api.delete(`/api/workspaces/${selectedWorkspaceId}`)
-            await new Promise((resolve) => setTimeout(resolve, 800));
+            await api.delete(`/api/workspaces/${selectedWorkspaceId}`, {
+                withCredentials: true,
+            });
             toast.success("Workspace deleted");
             setShowDeleteModal(false);
-            setWorkspaces((prev) => prev.filter((w) => w._id !== selectedWorkspaceId));
-            setSelectedWorkspaceId(null);
+            const remaining = workspaces.filter((w) => w._id !== selectedWorkspaceId);
+            setWorkspaces(remaining);
+            if (storeWorkspaceId === selectedWorkspaceId) {
+                clearWorkspaceData();
+            }
+            setSelectedWorkspaceId(remaining[0]?._id || null);
             setWorkspace(null);
+            refreshWorkspaces();
         } catch (err) {
             toast.error(err?.response?.data?.message || "Failed to delete workspace");
         } finally {
@@ -522,12 +573,40 @@ export default function ProjectSettings() {
             {showTransferModal && workspace && (
                 <TransferOwnershipModal
                     members={workspace.members}
-                    currentOwnerId={workspace.owner}
+                    currentOwnerId={workspace.ownerId}
                     workspaceTitle={workspace.title}
                     onClose={() => setShowTransferModal(false)}
                     onConfirm={handleTransferOwnership}
                     submitting={transferSubmitting}
                 />
+            )}
+
+            {deletingTask && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+                    onClick={() => setDeletingTask(null)}
+                >
+                    <div className={`${CARD} w-full max-w-sm p-6`} onClick={(e) => e.stopPropagation()}>
+                        <h3 className="text-base font-semibold text-slate-900">Delete task</h3>
+                        <p className="mt-2 text-sm text-slate-500">
+                            Are you sure you want to delete{" "}
+                            <span className="font-medium text-slate-800">{deletingTask.title}</span>?
+                        </p>
+                        <div className="mt-5 flex justify-end gap-2">
+                            <GhostButton onClick={() => setDeletingTask(null)} disabled={taskDeleteSubmitting}>
+                                Cancel
+                            </GhostButton>
+                            <button
+                                type="button"
+                                onClick={handleDeleteTask}
+                                disabled={taskDeleteSubmitting}
+                                className="bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                            >
+                                {taskDeleteSubmitting ? "Deleting…" : "Delete task"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
             )}
 
             {showDeleteModal && workspace && (
@@ -599,13 +678,14 @@ export default function ProjectSettings() {
 
                             <div className="space-y-4">
                                 <div>
-                                    <FieldLabel hint={`${title.length}/30`}>Title</FieldLabel>
+                                    <FieldLabel hint={`${title.length}/60`}>Title</FieldLabel>
                                     <div className="relative">
                                         <TextInput
                                             value={title}
                                             onChange={(e) => setTitle(e.target.value)}
                                             placeholder="Workspace title"
-                                            maxLength={30}
+                                            maxLength={60}
+                                            disabled={!canEdit}
                                             error={!!fieldErrors.title}
                                         />
                                     </div>
@@ -613,13 +693,14 @@ export default function ProjectSettings() {
                                 </div>
 
                                 <div>
-                                    <FieldLabel hint={`${description.length}/100`}>Description</FieldLabel>
+                                    <FieldLabel hint={`${description.length}/500`}>Description</FieldLabel>
                                     <TextArea
                                         rows={4}
-                                        maxLength={100}
+                                        maxLength={500}
                                         value={description}
                                         onChange={(e) => setDescription(e.target.value)}
                                         placeholder="What is this workspace for?"
+                                        disabled={!canEdit}
                                         error={!!fieldErrors.description}
                                     />
                                     <ErrorText>{fieldErrors.description}</ErrorText>
@@ -632,6 +713,7 @@ export default function ProjectSettings() {
                                             type="date"
                                             value={dueDate}
                                             onChange={(e) => setDueDate(e.target.value)}
+                                            disabled={!canEdit}
                                             error={!!fieldErrors.dueDate}
                                             className="pl-9"
                                         />
@@ -642,29 +724,35 @@ export default function ProjectSettings() {
                             </div>
                         </div>
 
-                        <div className="flex items-center justify-between gap-2">
-                            <p className="text-xs text-slate-400">
-                                {isDirty ? "You have unsaved changes" : "All changes saved"}
-                            </p>
-                            <div className="flex gap-2">
-                                <GhostButton onClick={handleDiscard} disabled={!isDirty || saving}>
-                                    Discard
-                                </GhostButton>
-                                <PrimaryButton onClick={handleSave} disabled={!isDirty || saving}>
-                                    {saving ? (
-                                        <>
-                                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                            Saving…
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Check className="h-3.5 w-3.5" />
-                                            Save changes
-                                        </>
-                                    )}
-                                </PrimaryButton>
+                        {canEdit ? (
+                            <div className="flex items-center justify-between gap-2">
+                                <p className="text-xs text-slate-400">
+                                    {isDirty ? "You have unsaved changes" : "All changes saved"}
+                                </p>
+                                <div className="flex gap-2">
+                                    <GhostButton onClick={handleDiscard} disabled={!isDirty || saving}>
+                                        Discard
+                                    </GhostButton>
+                                    <PrimaryButton onClick={handleSave} disabled={!isDirty || saving}>
+                                        {saving ? (
+                                            <>
+                                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                                Saving…
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Check className="h-3.5 w-3.5" />
+                                                Save changes
+                                            </>
+                                        )}
+                                    </PrimaryButton>
+                                </div>
                             </div>
-                        </div>
+                        ) : (
+                            <p className="text-xs text-slate-500">
+                                You have viewer (read-only) access to this workspace.
+                            </p>
+                        )}
 
                         {/* Members preview */}
                         <div className={`${CARD} p-6`}>
@@ -697,41 +785,89 @@ export default function ProjectSettings() {
                             </div>
                         </div>
 
-                        {/* Danger zone */}
-                        <div className={`${CARD} border-red-200`}>
-                            <div className="divide-y divide-[#E5E7EB]">
-                                <div className="flex flex-col items-start justify-between gap-3 px-6 py-5 sm:flex-row sm:items-center">
-                                    <div>
-                                        <p className="text-sm font-medium text-slate-900">Transfer ownership</p>
-                                        <p className="mt-1 max-w-md text-sm text-slate-500">
-                                            Hand over this workspace to another member. You'll be demoted to Admin.
-                                        </p>
-                                    </div>
-                                    <GhostButton
-                                        onClick={() => setShowTransferModal(true)}
-                                        className="shrink-0"
-                                    >
-                                        <ArrowRightLeft className="h-3.5 w-3.5" />
-                                        Transfer ownership
-                                    </GhostButton>
+                        {/* Task management */}
+                        <div className={`${CARD} p-6`}>
+                            <SectionHeader
+                                eyebrow="Tasks"
+                                title="Task management"
+                                description={
+                                    canEdit
+                                        ? "Review and delete tasks in this workspace."
+                                        : "View tasks in this workspace (read-only)."
+                                }
+                            />
+                            {tasksLoading ? (
+                                <p className="text-sm text-slate-400">Loading tasks…</p>
+                            ) : tasks.length === 0 ? (
+                                <p className="text-sm text-slate-400">No tasks in this workspace.</p>
+                            ) : (
+                                <div className="divide-y divide-[#E5E7EB] border border-[#E5E7EB]">
+                                    {tasks.map((task) => (
+                                        <div
+                                            key={task._id}
+                                            className="flex items-center justify-between gap-3 px-3.5 py-2.5"
+                                        >
+                                            <div className="min-w-0">
+                                                <p className="truncate text-sm font-medium text-slate-900">
+                                                    {task.title}
+                                                </p>
+                                                <p className="text-xs text-slate-500">
+                                                    {task.status} · {task.priority || "Low"}
+                                                </p>
+                                            </div>
+                                            {canEdit && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setDeletingTask(task)}
+                                                    className="inline-flex items-center gap-1 border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-100 cursor-pointer shrink-0"
+                                                >
+                                                    <Trash2 className="h-3.5 w-3.5" />
+                                                    Delete
+                                                </button>
+                                            )}
+                                        </div>
+                                    ))}
                                 </div>
+                            )}
+                        </div>
 
-                                <div className="flex flex-col items-start justify-between gap-3 px-6 py-5 sm:flex-row sm:items-center">
-                                    <div>
-                                        <p className="text-sm font-medium text-slate-900">Delete workspace</p>
-                                        <p className="mt-1 max-w-md text-sm text-slate-500">
-                                            Permanently delete this workspace and everything in it. This cannot be undone.
-                                        </p>
+                        {/* Danger zone — only workspace owners */}
+                        {isOwner && (
+                            <div className={`${CARD} border-red-200`}>
+                                <div className="divide-y divide-[#E5E7EB]">
+                                    <div className="flex flex-col items-start justify-between gap-3 px-6 py-5 sm:flex-row sm:items-center">
+                                        <div>
+                                            <p className="text-sm font-medium text-slate-900">Transfer ownership</p>
+                                            <p className="mt-1 max-w-md text-sm text-slate-500">
+                                                Hand over this workspace to another member. You&apos;ll be demoted to Team member.
+                                            </p>
+                                        </div>
+                                        <GhostButton
+                                            onClick={() => setShowTransferModal(true)}
+                                            className="shrink-0"
+                                        >
+                                            <ArrowRightLeft className="h-3.5 w-3.5" />
+                                            Transfer ownership
+                                        </GhostButton>
                                     </div>
-                                    <button
-                                        onClick={() => setShowDeleteModal(true)}
-                                        className="shrink-0 items-center gap-1.5 border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-100"
-                                    >
-                                        Delete workspace
-                                    </button>
+
+                                    <div className="flex flex-col items-start justify-between gap-3 px-6 py-5 sm:flex-row sm:items-center">
+                                        <div>
+                                            <p className="text-sm font-medium text-slate-900">Delete workspace</p>
+                                            <p className="mt-1 max-w-md text-sm text-slate-500">
+                                                Permanently delete this workspace and everything in it. This cannot be undone.
+                                            </p>
+                                        </div>
+                                        <button
+                                            onClick={() => setShowDeleteModal(true)}
+                                            className="shrink-0 items-center gap-1.5 border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-100 cursor-pointer"
+                                        >
+                                            Delete workspace
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        )}
                     </div>
                 )}
             </div>

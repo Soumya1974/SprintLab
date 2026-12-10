@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import useAuthStore from "../../store/authStore";
 import { UserProfileAvatar } from "./UserProfileModal";
+import PaginationControls from "../PaginationControls";
 
 const AVATAR_COLORS = [
   "bg-blue-400",
@@ -105,81 +106,69 @@ function ActivitySkeleton() {
 
 export default function ActivityFeed({ onToggle, maximized, onlineUsers }) {
   const [activities, setActivities] = useState([]);
+  const [pagination, setPagination] = useState(null);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState("all");
   const scrollRef = useRef(null);
 
   const workspaceData = useWorkspaceStore((state) => state.workspaceData);
 
-  // Fetch activities, oldest first so newest lands at the bottom
   useEffect(() => {
+    setPage(1);
+  }, [workspaceData, activeFilter]);
 
-    const getActivities = async () => {
-      setLoading(true);
+  // Fetch paginated activities
+  const getActivities = async (targetPage = page) => {
+    if (!workspaceData) return;
+    setLoading(true);
+    try {
+      const response = await api.get(`/api/activity/${workspaceData}`, {
+        params: {
+          page: targetPage,
+          limit: 10,
+          filter: activeFilter,
+        },
+      });
+      setActivities(response.data.activities || []);
+      setPagination(response.data.pagination || null);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-      try {
-        const response = await api.get(`/api/activity/${workspaceData}`);
-        const sorted = [...response.data.activities].sort(
-          (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
-        );
+  useEffect(() => {
+    if (workspaceData) {
+      getActivities(page);
+    }
+  }, [workspaceData, page, activeFilter]);
 
-        setActivities(sorted);
-
-      } catch (error) {
-        console.error(error);
-
-      } finally {
-        setLoading(false);
+  // Listen for new activities or deleted tasks
+  useEffect(() => {
+    const handleNewActivity = (activity) => {
+      if (page === 1) {
+        setActivities((prev) => [activity, ...prev].slice(0, 10));
+      } else {
+        getActivities(page);
       }
     };
 
-    if (workspaceData) {
-      getActivities();
-    }
-  }, [workspaceData]);
-
-  // Scroll to the latest activity once loaded / on refresh
-  useEffect(() => {
-    if (!loading && scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [loading, activities.length]);
-
-  // Listen for new activities — append to the bottom, then auto-scroll down
-  useEffect(() => {
-
-    const handleNewActivity = (activity) => {
-
-      setActivities(prev => [
-        ...prev,
-        activity,
-      ]);
-
-      requestAnimationFrame(() => {
-
-        if (scrollRef.current) {
-          scrollRef.current.scrollTop =
-            scrollRef.current.scrollHeight;
-        }
-
-      });
-
+    const handleTaskDeleted = () => {
+      getActivities(page);
     };
 
     socket.on("activity:new", handleNewActivity);
+    socket.on("task:deleted", handleTaskDeleted);
 
     return () => {
       socket.off("activity:new", handleNewActivity);
+      socket.off("task:deleted", handleTaskDeleted);
     };
+  }, [page, workspaceData, activeFilter]);
 
-  }, []);
-
-  const filteredActivities = activities.filter((item) => {
-    if (activeFilter === "all") return true;
-    if (activeFilter === "today") return isToday(item.createdAt);
-    if (activeFilter === "week") return isThisWeek(item.createdAt);
-    return item.type === activeFilter;
-  });
+  const filteredActivities = activities;
 
   return (
     <div className="w-full border border-slate-200 bg-white p-5 animate-fade-in-up overflow-y-scroll">
@@ -304,6 +293,8 @@ export default function ActivityFeed({ onToggle, maximized, onlineUsers }) {
           })
         )}
       </div>
+
+      <PaginationControls pagination={pagination} onPageChange={setPage} />
 
       <style>{`
         @keyframes fadeInUp {

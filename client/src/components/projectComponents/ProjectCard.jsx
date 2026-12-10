@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Calendar, ArrowUpRight, Users, User, ChevronDown, ChevronUp } from "lucide-react";
+import { Calendar, ArrowUpRight, Users, User, ChevronDown, ChevronUp, Pencil } from "lucide-react";
 import useWorkspaceStore from "../../store/workspaceStore";
 import { UserProfileAvatar } from "./UserProfileModal";
 
@@ -148,15 +148,25 @@ function ExpandedMemberList({ members = [] }) {
   );
 }
 
-export default function ProjectCard({ projectData }) {
+export default function ProjectCard({ projectData, onEdit }) {
   const [isExpanded, setIsExpanded] = useState(false);
 
   const selectWorkspace = useWorkspaceStore((state) => state.selectWorkspace);
+  const currentUser = useWorkspaceStore((state) => state.user);
 
   const { _id, title, description, status, dueDate, color, members = [], owner } = projectData;
 
   const safeColor = /^#[0-9A-Fa-f]{6}$/.test(color) ? color : "#2563eb";
   const ownerObj = getOwnerInfo(owner, members);
+
+  const currentUserId = currentUser?._id?.toString?.() || currentUser?.id?.toString?.();
+  const ownerId = owner?._id?.toString?.() || owner?.toString?.();
+  const currentMember = members.find(
+    (m) => (m.user?._id?.toString?.() || m.user?.toString?.()) === currentUserId
+  );
+  const canEdit =
+    Boolean(currentUserId) &&
+    (ownerId === currentUserId || currentMember?.role === "team");
 
   return (
     <div className="flex h-full flex-col border border-[#E5E7EB] bg-white p-4 transition-colors duration-150 hover:border-blue-300">
@@ -177,6 +187,17 @@ export default function ProjectCard({ projectData }) {
             <Calendar className="h-3.5 w-3.5 text-slate-400" />
             {formatDate(dueDate)}
           </span>
+          {canEdit && onEdit && (
+            <button
+              type="button"
+              onClick={() => onEdit(projectData)}
+              aria-label={`Edit ${title}`}
+              title="Edit workspace"
+              className="flex h-6 w-6 items-center justify-center border border-slate-200 text-slate-400 hover:border-blue-300 hover:text-blue-600 transition-colors cursor-pointer"
+            >
+              <Pencil className="h-3 w-3" />
+            </button>
+          )}
         </div>
       </div>
 
