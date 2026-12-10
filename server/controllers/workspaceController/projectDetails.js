@@ -435,16 +435,16 @@ export const handleRemoveWorkspaceMember = async (req, res) => {
       return res.status(400).json({ message: "Invalid member ID" });
     }
 
-    const { workspace, error } = await findAuthorizedWorkspace(workspaceId, userId, {
+    const { workspace, role, error } = await findAuthorizedWorkspace(workspaceId, userId, {
       populate: true,
     });
     if (error) {
       return res.status(error.status).json({ message: error.message });
     }
 
-    if (!canEditWorkspace(workspace, userId)) {
+    if (role !== "owner") {
       return res.status(403).json({
-        message: "Only workspace owners and team members can remove members",
+        message: "Only the workspace owner can remove members",
       });
     }
 
