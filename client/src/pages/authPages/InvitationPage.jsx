@@ -16,6 +16,9 @@ export default function InvitationPage() {
     const setInviteToken = useAuthStore(
         (state) => state.setInviteToken
     );
+    const clearInviteToken = useAuthStore(
+        (state) => state.clearInviteToken
+    );
     const accessToken = useAuthStore(
         (state) => state.accessToken
     )
@@ -39,7 +42,7 @@ export default function InvitationPage() {
         setSubmitting(true);
         if (accessToken) {
             try {
-                const response = await api.post(`api/accept-invitations/${token}`, {}, {
+                const response = await api.post(`/api/accept-invitations/${token}`, {}, {
                     withCredentials: true
                 });
 
@@ -47,26 +50,11 @@ export default function InvitationPage() {
                     toast.success(response.data.message);
                     setTimeout(() => {
                         navigate("/dashboard");
-                    }, 1000);
+                    }, 600);
                 }
             }
             catch (err) {
-                switch (err.response.status) {
-                    case 400:
-                        toast.error(err.response.data.message);
-                        break;
-
-                    case 404:
-                        toast.error(err.response.data.message);
-                        break;
-
-                    case 500:
-                        toast.error("Internal Server Error");
-                        break;
-
-                    default:
-                        toast.error("Something went wrong");
-                }
+                toast.error(err.response?.data?.message || "Something went wrong");
             }
             finally {
                 setSubmitting(false);
@@ -79,11 +67,21 @@ export default function InvitationPage() {
 
     };
 
-    const handleReject = () => {
-        if (accessToken) {
-            navigate("/dashboard");
-        } else {
-            navigate("/");
+    const handleReject = async () => {
+        setSubmitting(true);
+        try {
+            const response = await api.post(`/api/reject-invitations/${token}`);
+            toast.success(response.data?.message || "Invitation declined");
+        } catch (err) {
+            toast.error(err.response?.data?.message || "Could not decline invitation");
+        } finally {
+            clearInviteToken();
+            setSubmitting(false);
+            if (accessToken) {
+                navigate("/dashboard");
+            } else {
+                navigate("/");
+            }
         }
     };
 

@@ -45,17 +45,21 @@ export default function GoogleAuthButton({ mode = "signin" }) {
         }
 
         if (inviteToken) {
-          const inviteResponse = await api.post(
-            `/api/accept-invitations/${inviteToken}`,
-            {},
-            { withCredentials: true }
-          );
+          try {
+            const inviteResponse = await api.post(
+              `/api/accept-invitations/${inviteToken}`,
+              {},
+              { withCredentials: true }
+            );
 
-          if (inviteResponse.status === 200) {
-            toast.success(inviteResponse.data.message);
+            if (inviteResponse.status === 200) {
+              toast.success(inviteResponse.data.message);
+            }
+          } catch (inviteErr) {
+            toast.error(inviteErr.response?.data?.message || "Could not accept invitation");
+          } finally {
+            clearInviteToken();
           }
-
-          clearInviteToken();
         }
 
         navigate("/dashboard");
