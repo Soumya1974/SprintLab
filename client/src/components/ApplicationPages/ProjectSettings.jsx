@@ -354,6 +354,8 @@ export default function ProjectSettings() {
     const [tasksLoading, setTasksLoading] = useState(false);
     const [deletingTask, setDeletingTask] = useState(null);
     const [taskDeleteSubmitting, setTaskDeleteSubmitting] = useState(false);
+    const [removingMember, setRemovingMember] = useState(null);
+    const [memberRemoveSubmitting, setMemberRemoveSubmitting] = useState(false);
 
     // Danger zone state
     const [showTransferModal, setShowTransferModal] = useState(false);
@@ -556,6 +558,25 @@ export default function ProjectSettings() {
         }
     };
 
+    const handleRemoveMember = async () => {
+        if (!removingMember) return;
+        setMemberRemoveSubmitting(true);
+        try {
+            const res = await api.delete(
+                `/api/workspaces/${selectedWorkspaceId}/members/${removingMember._id}`,
+                { withCredentials: true }
+            );
+            setWorkspace(normalizeWorkspace(res.data.workspace));
+            refreshWorkspaces();
+            toast.success(res.data.message || "Member removed");
+            setRemovingMember(null);
+        } catch (err) {
+            toast.error(err?.response?.data?.message || "Failed to remove member");
+        } finally {
+            setMemberRemoveSubmitting(false);
+        }
+    };
+
     const handleDeleteWorkspace = async () => {
         setDeleteSubmitting(true);
         try {
@@ -614,6 +635,34 @@ export default function ProjectSettings() {
                                 className="bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
                             >
                                 {taskDeleteSubmitting ? "Deleting…" : "Delete task"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {removingMember && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+                    onClick={() => setRemovingMember(null)}
+                >
+                    <div className={`${CARD} w-full max-w-sm p-6`} onClick={(e) => e.stopPropagation()}>
+                        <h3 className="text-base font-semibold text-slate-900">Remove member</h3>
+                        <p className="mt-2 text-sm text-slate-500">
+                            Remove <span className="font-medium text-slate-800">{removingMember.name}</span> from{" "}
+                            <span className="font-medium text-slate-800">{workspace?.title}</span>?
+                        </p>
+                        <div className="mt-5 flex justify-end gap-2">
+                            <GhostButton onClick={() => setRemovingMember(null)} disabled={memberRemoveSubmitting}>
+                                Cancel
+                            </GhostButton>
+                            <button
+                                type="button"
+                                onClick={handleRemoveMember}
+                                disabled={memberRemoveSubmitting}
+                                className="bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50 cursor-pointer"
+                            >
+                                {memberRemoveSubmitting ? "Removing…" : "Remove member"}
                             </button>
                         </div>
                     </div>
@@ -783,14 +832,25 @@ export default function ProjectSettings() {
                                                 <p className="truncate text-xs text-slate-500">{m.email}</p>
                                             </div>
                                         </div>
-                                        <span
-                                            className={`shrink-0 border px-2 py-0.5 text-[11px] font-medium ${m.role === "Owner"
-                                                ? "border-blue-200 bg-blue-50 text-blue-700"
-                                                : "border-[#E5E7EB] bg-slate-50 text-slate-600"
-                                                }`}
-                                        >
-                                            {m.role}
-                                        </span>
+                                        <div className="flex items-center gap-2 shrink-0">
+                                            <span
+                                                className={`shrink-0 border px-2 py-0.5 text-[11px] font-medium ${m.role === "Owner"
+                                                    ? "border-blue-200 bg-blue-50 text-blue-700"
+                                                    : "border-[#E5E7EB] bg-slate-50 text-slate-600"
+                                                    }`}
+                                            >
+                                                {m.role}
+                                            </span>
+                                            {isOwner && m._id !== workspace.ownerId && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setRemovingMember(m)}
+                                                    className="border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-600 hover:bg-red-100 cursor-pointer"
+                                                >
+                                                    Remove
+                                                </button>
+                                            )}
+                                        </div>
                                     </div>
                                 ))}
                             </div>

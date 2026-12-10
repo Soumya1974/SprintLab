@@ -402,7 +402,9 @@ export default function TaskBoard({ onToggle, maximized }) {
   const [pagination, setPagination] = useState(null);
   const [page, setPage] = useState(1);
   const [loadingTasks, setLoadingTasks] = useState(false);
-  const [viewMode, setViewMode] = useState("board");
+  const [viewMode, setViewMode] = useState(() =>
+    typeof window !== "undefined" && window.innerWidth < 640 ? "list" : "board"
+  );
   const [search, setSearch] = useState("");
   const [dueSoonOnly, setDueSoonOnly] = useState(false);
   const [priorityFilter, setPriorityFilter] = useState("All");

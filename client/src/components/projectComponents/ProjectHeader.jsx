@@ -14,6 +14,7 @@ import useWorkspaceStore from "../../store/workspaceStore";
 import InviteModal from "../../Modals/InviteModal";
 import { socket } from "../../socket";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { UserProfileAvatar } from "./UserProfileModal";
 import toast from "react-hot-toast";
 import api from "../../api/axios";
@@ -52,9 +53,10 @@ export default function ProjectHeader({
   const currentMemberRecord = (workspace?.members || []).find(
     (m) => (m.user?._id?.toString?.() || m.user?.toString?.()) === currentUserId
   );
+  const isOwner = Boolean(currentUserId && ownerId && ownerId === currentUserId);
   const canManage =
     Boolean(currentUserId) &&
-    (ownerId === currentUserId || currentMemberRecord?.role === "team");
+    (isOwner || currentMemberRecord?.role === "team");
 
   useEffect(() => {
     function handleOutside(e) {
@@ -364,18 +366,20 @@ export default function ProjectHeader({
                       <Trash2 className="h-4 w-4" />
                       Delete a task
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSettingsOpen(false);
-                        setConfirmMember(null);
-                        setShowMemberModal(true);
-                      }}
-                      className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 hover:text-rose-600 transition-colors cursor-pointer"
-                    >
-                      <UserMinus className="h-4 w-4" />
-                      Remove a member
-                    </button>
+                    {isOwner && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSettingsOpen(false);
+                          setConfirmMember(null);
+                          setShowMemberModal(true);
+                        }}
+                        className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 hover:text-rose-600 transition-colors cursor-pointer"
+                      >
+                        <UserMinus className="h-4 w-4" />
+                        Remove a member
+                      </button>
+                    )}
                   </>
                 ) : (
                   <p className="px-3.5 py-2 text-xs text-slate-500">
@@ -401,203 +405,208 @@ export default function ProjectHeader({
       )}
 
       {/* Delete Task Modal */}
-      {showTaskDeleteModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
-          onClick={() => setShowTaskDeleteModal(false)}
-        >
+      {showTaskDeleteModal &&
+        createPortal(
           <div
-            className="w-full max-w-md border border-slate-200 bg-white p-6 shadow-xl"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
+            onClick={() => setShowTaskDeleteModal(false)}
           >
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-semibold text-slate-900">Delete a task</h3>
-              <button
-                type="button"
-                onClick={() => setShowTaskDeleteModal(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {confirmTask ? (
-              <div>
-                <p className="text-sm text-slate-600">
-                  Are you sure you want to delete{" "}
-                  <span className="font-semibold text-slate-900">{confirmTask.title}</span>?
-                  This will remove it from the board and activity feed.
-                </p>
-                <div className="mt-5 flex justify-end gap-2">
-                  <button
-                    type="button"
-                    disabled={actionLoading}
-                    onClick={() => setConfirmTask(null)}
-                    className="border border-slate-200 px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
-                  >
-                    Back
-                  </button>
-                  <button
-                    type="button"
-                    disabled={actionLoading}
-                    onClick={handleDeleteTask}
-                    className="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 px-3.5 py-2 text-xs font-semibold text-white cursor-pointer"
-                  >
-                    {actionLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                    Confirm Delete
-                  </button>
-                </div>
+            <div
+              className="w-full max-w-md border border-slate-200 bg-white p-6 shadow-xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-base font-semibold text-slate-900">Delete a task</h3>
+                <button
+                  type="button"
+                  onClick={() => setShowTaskDeleteModal(false)}
+                  className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-            ) : (
-              <>
-                <div className="relative mb-3">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
-                  <input
-                    type="text"
-                    value={taskSearch}
-                    onChange={(e) => setTaskSearch(e.target.value)}
-                    placeholder="Search tasks..."
-                    className="w-full border border-slate-200 pl-8 pr-3 py-2 text-xs text-slate-800 focus:border-blue-500 focus:outline-none"
-                  />
-                </div>
 
-                <div className="max-h-64 overflow-y-auto divide-y divide-slate-100 border border-slate-200">
-                  {tasksLoading ? (
-                    <div className="flex items-center justify-center py-8 text-slate-400">
-                      <Loader2 className="h-5 w-5 animate-spin" />
-                    </div>
-                  ) : tasks.filter((t) =>
-                      t.title?.toLowerCase().includes(taskSearch.toLowerCase())
-                    ).length === 0 ? (
-                    <p className="py-6 text-center text-xs text-slate-400">No tasks found</p>
-                  ) : (
-                    tasks
-                      .filter((t) =>
-                        t.title?.toLowerCase().includes(taskSearch.toLowerCase())
-                      )
-                      .map((task) => (
-                        <div
-                          key={task._id}
-                          className="flex items-center justify-between gap-2 px-3 py-2.5"
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate text-xs font-medium text-slate-800">
-                              {task.title}
-                            </p>
-                            <p className="text-[11px] text-slate-400">
-                              {task.status} · {task.priority || "Low"}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmTask(task)}
-                            className="shrink-0 inline-flex items-center gap-1 border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-medium text-rose-600 hover:bg-rose-100 cursor-pointer"
-                          >
-                            <Trash2 className="h-3 w-3" />
-                            Delete
-                          </button>
-                        </div>
-                      ))
-                  )}
+              {confirmTask ? (
+                <div>
+                  <p className="text-sm text-slate-600">
+                    Are you sure you want to delete{" "}
+                    <span className="font-semibold text-slate-900">{confirmTask.title}</span>?
+                    This will remove it from the board and activity feed.
+                  </p>
+                  <div className="mt-5 flex justify-end gap-2">
+                    <button
+                      type="button"
+                      disabled={actionLoading}
+                      onClick={() => setConfirmTask(null)}
+                      className="border border-slate-200 px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
+                    >
+                      Back
+                    </button>
+                    <button
+                      type="button"
+                      disabled={actionLoading}
+                      onClick={handleDeleteTask}
+                      className="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 px-3.5 py-2 text-xs font-semibold text-white cursor-pointer"
+                    >
+                      {actionLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                      Confirm Delete
+                    </button>
+                  </div>
                 </div>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+              ) : (
+                <>
+                  <div className="relative mb-3">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                    <input
+                      type="text"
+                      value={taskSearch}
+                      onChange={(e) => setTaskSearch(e.target.value)}
+                      placeholder="Search tasks..."
+                      className="w-full border border-slate-200 pl-8 pr-3 py-2 text-xs text-slate-800 focus:border-blue-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="max-h-64 overflow-y-auto divide-y divide-slate-100 border border-slate-200">
+                    {tasksLoading ? (
+                      <div className="flex items-center justify-center py-8 text-slate-400">
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                      </div>
+                    ) : tasks.filter((t) =>
+                        t.title?.toLowerCase().includes(taskSearch.toLowerCase())
+                      ).length === 0 ? (
+                      <p className="py-6 text-center text-xs text-slate-400">No tasks found</p>
+                    ) : (
+                      tasks
+                        .filter((t) =>
+                          t.title?.toLowerCase().includes(taskSearch.toLowerCase())
+                        )
+                        .map((task) => (
+                          <div
+                            key={task._id}
+                            className="flex items-center justify-between gap-2 px-3 py-2.5"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-medium text-slate-800">
+                                {task.title}
+                              </p>
+                              <p className="text-[11px] text-slate-400">
+                                {task.status} · {task.priority || "Low"}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmTask(task)}
+                              className="shrink-0 inline-flex items-center gap-1 border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-medium text-rose-600 hover:bg-rose-100 cursor-pointer"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                              Delete
+                            </button>
+                          </div>
+                        ))
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>,
+          document.body
+        )}
 
       {/* Remove Member Modal */}
-      {showMemberModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
-          onClick={() => setShowMemberModal(false)}
-        >
+      {showMemberModal &&
+        createPortal(
           <div
-            className="w-full max-w-md border border-slate-200 bg-white p-6 shadow-xl"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
+            onClick={() => setShowMemberModal(false)}
           >
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-semibold text-slate-900">Remove team member</h3>
-              <button
-                type="button"
-                onClick={() => setShowMemberModal(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+            <div
+              className="w-full max-w-md border border-slate-200 bg-white p-6 shadow-xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-base font-semibold text-slate-900">Remove team member</h3>
+                <button
+                  type="button"
+                  onClick={() => setShowMemberModal(false)}
+                  className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
 
-            {confirmMember ? (
-              <div>
-                <p className="text-sm text-slate-600">
-                  Remove <span className="font-semibold text-slate-900">{confirmMember.name}</span>{" "}
-                  from <span className="font-medium">{workspace?.title}</span>? They will lose
-                  access to this workspace.
-                </p>
-                <div className="mt-5 flex justify-end gap-2">
-                  <button
-                    type="button"
-                    disabled={actionLoading}
-                    onClick={() => setConfirmMember(null)}
-                    className="border border-slate-200 px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
-                  >
-                    Back
-                  </button>
-                  <button
-                    type="button"
-                    disabled={actionLoading}
-                    onClick={handleRemoveMember}
-                    className="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 px-3.5 py-2 text-xs font-semibold text-white cursor-pointer"
-                  >
-                    {actionLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                    Confirm Remove
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="max-h-64 overflow-y-auto divide-y divide-slate-100 border border-slate-200">
-                {rawMembers.filter((m) => (m.user?._id?.toString?.() || m.user?.toString?.()) !== ownerId)
-                  .length === 0 ? (
-                  <p className="py-6 text-center text-xs text-slate-400">
-                    No removable members in this workspace.
+              {confirmMember ? (
+                <div>
+                  <p className="text-sm text-slate-600">
+                    Remove <span className="font-semibold text-slate-900">{confirmMember.name}</span>{" "}
+                    from <span className="font-medium">{workspace?.title}</span>? They will lose
+                    access to this workspace.
                   </p>
-                ) : (
-                  rawMembers
-                    .filter(
-                      (m) => (m.user?._id?.toString?.() || m.user?.toString?.()) !== ownerId
-                    )
-                    .map((m) => {
-                      const u = m.user || {};
-                      return (
-                        <div
-                          key={u._id}
-                          className="flex items-center justify-between gap-2 px-3 py-2.5"
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate text-xs font-medium text-slate-800">
-                              {u.name || "Member"}
-                            </p>
-                            <p className="truncate text-[11px] text-slate-400">
-                              {u.email} · {m.role}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmMember(u)}
-                            className="shrink-0 inline-flex items-center gap-1 border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-medium text-rose-600 hover:bg-rose-100 cursor-pointer"
+                  <div className="mt-5 flex justify-end gap-2">
+                    <button
+                      type="button"
+                      disabled={actionLoading}
+                      onClick={() => setConfirmMember(null)}
+                      className="border border-slate-200 px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
+                    >
+                      Back
+                    </button>
+                    <button
+                      type="button"
+                      disabled={actionLoading}
+                      onClick={handleRemoveMember}
+                      className="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 px-3.5 py-2 text-xs font-semibold text-white cursor-pointer"
+                    >
+                      {actionLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                      Confirm Remove
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="max-h-64 overflow-y-auto divide-y divide-slate-100 border border-slate-200">
+                  {rawMembers.filter(
+                    (m) => (m.user?._id?.toString?.() || m.user?.toString?.()) !== ownerId
+                  ).length === 0 ? (
+                    <p className="py-6 text-center text-xs text-slate-400">
+                      No removable members in this workspace.
+                    </p>
+                  ) : (
+                    rawMembers
+                      .filter(
+                        (m) => (m.user?._id?.toString?.() || m.user?.toString?.()) !== ownerId
+                      )
+                      .map((m) => {
+                        const u = m.user || {};
+                        return (
+                          <div
+                            key={u._id}
+                            className="flex items-center justify-between gap-2 px-3 py-2.5"
                           >
-                            <UserMinus className="h-3 w-3" />
-                            Remove
-                          </button>
-                        </div>
-                      );
-                    })
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-medium text-slate-800">
+                                {u.name || "Member"}
+                              </p>
+                              <p className="truncate text-[11px] text-slate-400">
+                                {u.email} · {m.role}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmMember(u)}
+                              className="shrink-0 inline-flex items-center gap-1 border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-medium text-rose-600 hover:bg-rose-100 cursor-pointer"
+                            >
+                              <UserMinus className="h-3 w-3" />
+                              Remove
+                            </button>
+                          </div>
+                        );
+                      })
+                  )}
+                </div>
+              )}
+            </div>
+          </div>,
+          document.body
+        )}
 
     </div>
   );
